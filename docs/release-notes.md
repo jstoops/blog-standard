@@ -1,0 +1,21 @@
+# Release notes
+
+What changed in Blog Standard, newest first, one entry per merged pull request. Pull requests that only changed documentation aren't
+listed. The [maintenance plan](maintenance-plan.md) has what's next.
+
+**Adding to them:** when a pull request is merged, add its entries under "Unreleased", in the section that fits (Before deploying,
+Security, Added, Fixed, Changed), with a link to it. When a release goes to production, rename "Unreleased" to its version, date and
+commit, and start a new "Unreleased" above it.
+
+## Unreleased
+
+Nothing yet.
+
+## First version
+
+Built 2025-03-05 to 2025-03-26, before changes went through pull requests. The last commit is `50c861d`.
+
+- **Accounts:** sign up, in and out with Auth0
+- **Posts:** generated with OpenAI from a topic and keywords, with a title and description for search engines; a list that loads more; delete
+- **Tokens:** 10 at a time, bought with Stripe; one is taken for each post
+- **Fixed on the way:** very large Font Awesome icons in production
