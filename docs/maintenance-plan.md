@@ -1,0 +1,196 @@
+# Maintenance plan
+
+How Blog Standard is to be tested, secured and fixed, and what to do next. What has been done is in the
+[release notes](release-notes.md), and how to release and run the site in the [runbook](runbook.md). For the practical details needed
+to pick the work up in a new session, see [session-handoff.md](session-handoff.md).
+
+**The repository is public.** Never write passwords, keys, database addresses or account emails here. A weakness that
+isn't fixed yet goes in the maintainer's private security repository, never here, in a commit or in a pull request.
+
+## Where things stand
+
+Checked 2026-12-24 on `50c861d`, with Node.js 22.
+
+| Check | Result |
+|---|---|
+| Automated tests | none |
+| Lint (`npm run lint`) | clean |
+| Build (`npm run build`) | works. It doesn't need a database or the services, only `MONGODB_URI` set |
+| Packages (`npm audit`) | not clean: [task 2](#2-update-the-packages) |
+| CI | none |
+| Main functions, by hand | tried in a throwaway copy with a local MongoDB and a stand-in for OpenAI. Auth0, Stripe's page and OpenAI itself weren't tried |
+
+**The most important problem that isn't about security:** saved posts can't be opened on a Linux server (F-01).
+
+## Approach
+
+The same loop for every area:
+
+1. **Read the code first, then write tests for what it *should* do,** not for what it does now.
+2. **Prove each test catches its bug.** Run it against the old code and see it fail, then apply the fix.
+3. **Fix the smallest thing that makes the test pass.** List anything else found as a follow-up.
+4. **One pull request per area,** which says what changed, which bugs were found, how the tests were checked, and any change
+   in behaviour.
+
+Principles behind the fixes:
+
+- **Each post costs real money.** The balance must be right after every request, also a failed one.
+- **Every API route checks for itself** who is asking, what they may do, and that the input is what it expects.
+- **Every request gets an answer,** also when it's refused.
+- **Say what went wrong.** A failed action shows a message in plain words.
+
+## Next steps
+
+In priority order.
+
+| # | Task | State |
+|---|---|---|
+| 1 | [Make saved posts open](#1-make-saved-posts-open) | to do: one renamed file |
+| 2 | [Update the packages](#2-update-the-packages) | to do |
+| 3 | [Security review and fixes](#3-security-review-and-fixes) | code reviewed 2026-12-24; fixes to do |
+| 4 | [Add tests and CI](#4-add-tests-and-ci) | to do, with tasks 2 and 3 |
+| 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
+| 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
+| 7 | [Clean up](#7-clean-up) | to do |
+
+### 1. Make saved posts open
+
+The page's file is `pages/post/[postid].js`, but the code reads `params.postId`, with a capital I. On Windows and macOS this can go
+unnoticed, because a file renamed only in its letter case may not be renamed in Git. On Linux, which hosts use, every post's page
+sends the writer back to New post, also right after it was made and paid for.
+
+Rename it in Git: `git mv 'pages/post/[postid].js' 'pages/post/[postId].js'`. Tried in a copy on Linux: posts then open.
+
+### 2. Update the packages
+
+The packages are from early 2023 or before. Do it in this order, one pull request each, and try the site after each:
+
+| Package | Now → latest | Note |
+|---|---|---|
+| `next`, `eslint-config-next`, `@next/font` | 13.1 → 16.5 | **First.** Go to the newest 15.5 first. `@next/font` becomes `next/font`, part of Next.js. `images.domains` becomes `remotePatterns` |
+| `react`, `react-dom` | 18.2 → 19.3 | With Next.js |
+| `mongodb` | 4.13 → 8.0 | `ObjectId` checks and errors differ. Read the notes for each major version |
+| `sharp` | 0.32 → 0.35 | Next.js uses it to resize pictures |
+| `@auth0/nextjs-auth0` | 2.2 → 4.35 | Version 4 is a rewrite: routes move from `/api/auth/...` to `/auth/...`, a middleware is needed, and the addresses allowed in Auth0 change. Go to 3 first |
+| `openai` | 3.2 → 7.82 | Rewritten in version 4: `new OpenAI()` and `chat.completions.create`. Drops `axios` |
+| `stripe` | 11 → 23 | The API version changes. Needs a test payment |
+| `tailwindcss`, `eslint`, Font Awesome | see `npm outdated` | Last |
+
+`micro-cors` and `@webdeveducation/next-verify-stripe` can go: a webhook needs no CORS, and Stripe's own `constructEvent` does the check.
+Nothing uses `numeral`.
+
+Set `engines` in `package.json` to a supported Node.js.
+
+### 3. Security review and fixes
+
+The code was reviewed on 2026-12-24. **What was found is with the maintainer, not here.** Once each is fixed, list it in
+[security-review.md](security-review.md) and the release notes.
+
+Each area is done when its tests pass, and fail without the change:
+
+| Area | What the tests must show |
+|---|---|
+| Tokens | The right balance after each post, each failure, and many requests at the same moment |
+| Payments | Tokens added once for each completed payment for this product, and for nothing else |
+| Who may do what | For **every** page and route: a visitor, a writer and another writer each get exactly what the [specification](specification.md#security) says |
+| Input and cost | Only text of the right length is accepted, and one account's use is limited |
+| Data sent to the browser and the logs | Only what's needed, and general messages for unexpected errors |
+| Browser protections | Security headers, and where paying and signing in may lead |
+
+Then finish the parts that aren't code: secrets, settings and decisions, in [security-review.md](security-review.md).
+
+### 4. Add tests and CI
+
+- **Unit tests** for the API routes and `postsContext`, with stand-ins for Auth0, OpenAI and Stripe. Jest or Vitest.
+- **Database tests** with a real local MongoDB (a service in GitHub Actions), above all for tokens, where two requests at the same
+  moment matter. Read its address from `TEST_MONGODB_URI`, and refuse to start if it isn't local.
+- **One browser test:** sign in with a made-up session, generate a post with a stand-in for OpenAI, open it, delete it. It must run on Linux,
+  where F-01 shows.
+- **CI** on every push, like the [prostore](https://github.com/jstoops/prostore) project's: lint, tests, build and `npm audit`. Add CodeQL, and then a
+  ruleset on `main` that requires them.
+
+| Priority | Functionality | Tested now |
+|---|---|---|
+| 1 | Taking and adding tokens | Nothing |
+| 1 | Who may see and delete a post | Nothing |
+| 2 | Generating, and every way it can fail | Nothing |
+| 3 | The sidebar's list | Nothing |
+
+### 5. Fix the functionality issues
+
+Found 2026-12-24. "Seen" means it was reproduced in a running copy on Linux, with a local MongoDB and a stand-in for OpenAI. "Read" means it
+was found in the code and still needs reproducing.
+
+| ID | Problem | How it was found | Fix |
+|---|---|---|---|
+| F-01 | A saved post can't be opened on Linux: its page goes back to New post | Seen | [Task 1](#1-make-saved-posts-open) |
+| F-02 | A request that is refused never gets an answer: generating without tokens, or with an empty or too long topic, `getPosts` for someone who hasn't bought tokens, `deletePost` with an id that isn't valid, and anything but POST to the webhook | Seen | `res.status(...).json(...)`, not `res.status(...)` alone, and answer in every `catch` |
+| F-03 | When a post can't be made, the page stays on "Generating..." for ever, and what was typed is lost | Seen | Stop it when there's no `postId`, and show the message |
+| F-04 | "Load more posts" does nothing for a writer without posts, and logs an error: it reads the last post of an empty list | Seen | Hide it when the list is empty |
+| F-05 | Opening a post that isn't one of the 2 newest loads **all** newer posts, with their full text: the date to load from is never set | Seen | Return `postCreated` from the page. In `getPosts`, only return the id, topic and date |
+| F-06 | A post's address that isn't valid, or opened by someone who hasn't bought tokens, shows an error page | Seen, with F-01 fixed | Check the id and the user first, then `notFound` |
+| F-07 | `STRIPE_PRODUCT_PRICE_ID` is needed to sell tokens, but isn't in `.env.local.sample`. `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is there, and nothing uses it | Read | Correct the sample |
+| F-08 | On a phone, the sidebar takes 300 of 390 pixels, and the page has the rest | Seen | Make it a menu on small screens |
+| F-09 | Stripe's page has no way back to the site, as `cancel_url` isn't set. The thank-you page doesn't say how many tokens were bought | Read | Set it. Say that 10 tokens are on their way |
+| F-10 | If the title and description fail, the post that was already written is thrown away | Read | Ask for all three in one request, or save the post first |
+| F-11 | A profile picture that isn't from Gravatar or Google stops every signed-in page from showing, because Next.js refuses other hosts | Read | Show the initial for other hosts, or `unoptimized` |
+| F-12 | A webhook with a wrong signature is refused with 500, not 400 | Seen | Answer 400 and stop |
+
+### 6. Do the UAT script once
+
+[uat-script.md](uat-script.md) was written from the code and hasn't been tried. Do it on a QA site (see the
+[runbook](runbook.md#environments)), and correct any step that isn't clear.
+
+### 7. Clean up
+
+- Delete `pages/api/hello.js`, the example route.
+- Remove `console.log` from the pages and routes.
+- `success.js` has a `handleClick` that nothing calls. `post/new.js` imports `faL` and Next.js's internal `redirect` without using them.
+- `className='resize=none ...'` on the New post form should be `resize-none`.
+- Rename the package: it's still `nextjs-openai-starter`.
+
+## Security review before any release
+
+Review all the code before the next release, and for later ones what changed since. Check it against the latest edition of each:
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP API Security Top 10](https://owasp.org/www-project-api-security/)
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+
+Look hardest at tokens and payments, what reaches the AI and what it costs, who can see which posts, and what is sent to the browser.
+
+**Record the result** in [security-review.md](security-review.md). Critical and high findings block the release. Give each of the others a
+decision: fix it by a date, or accept it and say why.
+
+## Regular maintenance
+
+### Keep the packages up to date
+
+**Monthly, and before each release.** Each run is its own pull request.
+
+- **Security patches:** `npm audit`, and GitHub's Dependabot alerts.
+- **Versions:** `npm outdated`. Take minor and patch updates. Give each new major version its own pull request.
+- **The AI model:** `gpt-4o-mini` is written in `generatePost.js`. Check OpenAI's list of models that are being withdrawn.
+- **Afterwards:** lint, tests, build, and the UAT steps for the service that the package talks to.
+
+### Check the costs and balances
+
+**Monthly.** See [the runbook](runbook.md#check-the-costs-and-balances).
+
+### Check the database's indexes
+
+**Whenever a change adds a query.** The code makes no indexes, and MongoDB only has the one on `_id`. The queries need `posts` by
+`userId` and `created`, and `users` by `auth0Id`, which should also be unique. Look for duplicates first. How is in the
+[runbook](runbook.md#add-the-indexes).
+
+## Decisions for the maintainer
+
+When one is decided, move the answer to the document it belongs to.
+
+| # | Decision | Suggested | Needed for |
+|---|---|---|---|
+| 1 | Is a copy of the site online, and where? Which one is QA, and is there a production? | | the [runbook](runbook.md#environments) and [architecture](architecture.md#physical-architecture) |
+| 2 | Is this a product, or a portfolio project? | If only a portfolio: Stripe in test mode, and a small limit in OpenAI | how much of this plan to do |
+| 3 | Take tokens back when a payment is refunded? | Yes, by hand at first | the runbook |
+| 4 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
+| 5 | How long are accounts and posts kept, and how does a writer get or delete theirs? | | a release |
