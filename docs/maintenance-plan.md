@@ -16,7 +16,7 @@ Checked 2026-12-24 on `50c861d`, with Node.js 22.
 | Automated tests | none |
 | Lint (`npm run lint`) | clean |
 | Build (`npm run build`) | works. It doesn't need a database or the services, only `MONGODB_URI` set |
-| Packages (`npm audit`) | not clean: [task 2](#2-update-the-packages) |
+| Packages (`npm audit`) | not clean: [task 4](#4-update-the-packages) |
 | CI | none |
 | Main functions, by hand | tried in a throwaway copy with a local MongoDB and a stand-in for OpenAI. Auth0, Stripe's page and OpenAI itself weren't tried |
 
@@ -46,12 +46,14 @@ In priority order.
 | # | Task | State |
 |---|---|---|
 | 1 | [Make saved posts open](#1-make-saved-posts-open) | to do: one renamed file |
-| 2 | [Update the packages](#2-update-the-packages) | to do |
-| 3 | [Security review and fixes](#3-security-review-and-fixes) | code reviewed 2026-12-24; fixes to do |
-| 4 | [Add tests and CI](#4-add-tests-and-ci) | to do, with tasks 2 and 3 |
-| 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
-| 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
-| 7 | [Clean up](#7-clean-up) | to do |
+| 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | code reviewed 2026-12-24; fixes and tests to do |
+| 3 | [Add CI](#3-add-ci) | to do |
+| 4 | [Update the packages](#4-update-the-packages) | to do |
+| 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
+| 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 to F-03 are fixed in tasks 1 and 5 |
+| 7 | [Do the UAT script once](#7-do-the-uat-script-once) | to do; required before production |
+| 8 | [Clean up](#8-clean-up) | to do |
+| 9 | [Tidy the original implementation plan](#9-tidy-the-original-implementation-plan) | to do; documents only, so it can be done at any time |
 
 ### 1. Make saved posts open
 
@@ -61,7 +63,44 @@ sends the writer back to New post, also right after it was made and paid for.
 
 Rename it in Git: `git mv 'pages/post/[postid].js' 'pages/post/[postId].js'`. Tried in a copy on Linux: posts then open.
 
-### 2. Update the packages
+### 2. Fix tokens and payments, with the first tests
+
+The code was reviewed on 2026-12-24. **What was found is with the maintainer, not here.** Once each is fixed, list it in
+[security-review.md](security-review.md) and the release notes. This goes before the packages, so that tests protect the tokens while the
+packages change.
+
+Each area is done when its tests pass, and fail without the change:
+
+| Area | What the tests must show |
+|---|---|
+| Tokens | The right balance after each post, each failure, and many requests at the same moment |
+| Payments | Tokens added once for each completed payment for this product, and for nothing else |
+
+There are no tests to build on yet, so set up both kinds here:
+
+- **Unit tests** for the API routes and `postsContext`, with stand-ins for Auth0, OpenAI and Stripe. Jest or Vitest. Start with the routes for
+  tokens and payments.
+- **Database tests** with a real local MongoDB, above all for tokens, where two requests at the same moment matter. Read its address
+  from `TEST_MONGODB_URI`, and refuse to start if it isn't local.
+
+What needs tests, in all the tasks:
+
+| Priority | Functionality | Tested now | Task |
+|---|---|---|---|
+| 1 | Taking and adding tokens | Nothing | 2 |
+| 1 | Who may see and delete a post | Nothing | 5 |
+| 2 | Generating, and every way it can fail | Nothing | 5 |
+| 3 | The sidebar's list | Nothing | 6 |
+
+### 3. Add CI
+
+- **CI** on every push, like the [prostore](https://github.com/jstoops/prostore) project's: lint, tests, build and `npm audit`, with MongoDB as a
+  service in GitHub Actions. `npm audit` fails until [task 4](#4-update-the-packages) is done: let it only report until then.
+- **One browser test:** sign in with a made-up session, generate a post with a stand-in for OpenAI, open it, delete it. It must run on Linux,
+  where F-01 shows.
+- **Then** add CodeQL, and a ruleset on `main` that requires them. The maintainer sets the ruleset.
+
+### 4. Update the packages
 
 The packages are from early 2023 or before. Do it in this order, one pull request each, and try the site after each:
 
@@ -81,42 +120,21 @@ Nothing uses `numeral`.
 
 Set `engines` in `package.json` to a supported Node.js.
 
-### 3. Security review and fixes
+### 5. Finish the security fixes
 
-The code was reviewed on 2026-12-24. **What was found is with the maintainer, not here.** Once each is fixed, list it in
-[security-review.md](security-review.md) and the release notes.
-
-Each area is done when its tests pass, and fail without the change:
+As in [task 2](#2-fix-tokens-and-payments-with-the-first-tests), what was found is with the maintainer, and each area is done when its tests
+pass, and fail without the change. Start with input and cost, and fix F-02 and F-03 from [task 6](#6-fix-the-functionality-issues) with it:
 
 | Area | What the tests must show |
 |---|---|
-| Tokens | The right balance after each post, each failure, and many requests at the same moment |
-| Payments | Tokens added once for each completed payment for this product, and for nothing else |
-| Who may do what | For **every** page and route: a visitor, a writer and another writer each get exactly what the [specification](specification.md#security) says |
 | Input and cost | Only text of the right length is accepted, and one account's use is limited |
+| Who may do what | For **every** page and route: a visitor, a writer and another writer each get exactly what the [specification](specification.md#security) says |
 | Data sent to the browser and the logs | Only what's needed, and general messages for unexpected errors |
 | Browser protections | Security headers, and where paying and signing in may lead |
 
 Then finish the parts that aren't code: secrets, settings and decisions, in [security-review.md](security-review.md).
 
-### 4. Add tests and CI
-
-- **Unit tests** for the API routes and `postsContext`, with stand-ins for Auth0, OpenAI and Stripe. Jest or Vitest.
-- **Database tests** with a real local MongoDB (a service in GitHub Actions), above all for tokens, where two requests at the same
-  moment matter. Read its address from `TEST_MONGODB_URI`, and refuse to start if it isn't local.
-- **One browser test:** sign in with a made-up session, generate a post with a stand-in for OpenAI, open it, delete it. It must run on Linux,
-  where F-01 shows.
-- **CI** on every push, like the [prostore](https://github.com/jstoops/prostore) project's: lint, tests, build and `npm audit`. Add CodeQL, and then a
-  ruleset on `main` that requires them.
-
-| Priority | Functionality | Tested now |
-|---|---|---|
-| 1 | Taking and adding tokens | Nothing |
-| 1 | Who may see and delete a post | Nothing |
-| 2 | Generating, and every way it can fail | Nothing |
-| 3 | The sidebar's list | Nothing |
-
-### 5. Fix the functionality issues
+### 6. Fix the functionality issues
 
 Found 2026-12-24. "Seen" means it was reproduced in a running copy on Linux, with a local MongoDB and a stand-in for OpenAI. "Read" means it
 was found in the code and still needs reproducing.
@@ -136,18 +154,47 @@ was found in the code and still needs reproducing.
 | F-11 | A profile picture that isn't from Gravatar or Google stops every signed-in page from showing, because Next.js refuses other hosts | Read | Show the initial for other hosts, or `unoptimized` |
 | F-12 | A webhook with a wrong signature is refused with 500, not 400 | Seen | Answer 400 and stop |
 
-### 6. Do the UAT script once
+### 7. Do the UAT script once
 
 [uat-script.md](uat-script.md) was written from the code and hasn't been tried. Do it on a QA site (see the
 [runbook](runbook.md#environments)), and correct any step that isn't clear.
 
-### 7. Clean up
+### 8. Clean up
 
 - Delete `pages/api/hello.js`, the example route.
 - Remove `console.log` from the pages and routes.
 - `success.js` has a `handleClick` that nothing calls. `post/new.js` imports `faL` and Next.js's internal `redirect` without using them.
 - `className='resize=none ...'` on the New post form should be `resize-none`.
 - Rename the package: it's still `nextjs-openai-starter`.
+
+### 9. Tidy the original implementation plan
+
+[implementation-plan.md](implementation-plan.md) has the maintainer's notes from building the site in 2025. It's the only record of how, and
+partly why, it was built that way. One pull request, without code changes:
+
+1. **Fix the Markdown.** One title, real headings (`# Heading`, not `#Heading`), nested lists, code blocks with a language, links with a
+   text, and the typing errors. Say at the top that it's a record of the original build, not instructions for today.
+2. **Make the build steps concise.** Keep the order and what was done at each step. Link to the code instead of copying it, and to the
+   [runbook](runbook.md#set-up-a-new-site) for setting up Auth0, Stripe and the webhook. Before a step or a problem's fix is cut,
+   check that the runbook has it, and add it there if not.
+3. **Correct what doesn't match the code,** such as `OPEN_API_KEY` (it's `OPENAI_API_KEY`), and `http://` for the Auth0 tenant (it needs `https://`).
+4. **Move the reasoning** to the document it belongs to, before shortening the text it comes from:
+
+| In the notes | Use it for |
+|---|---|
+| The AI model must support JSON mode, which gives the title and description | The why of DD-06 in the [decision log](architecture.md#design-decision-log), and FR-20 in the [specification](specification.md#generating) |
+| Triple hyphens stop a topic from changing the instructions | DD-07: name the notes as the source. The README has this by mistake under React Markdown: correct it there |
+| The user's id goes with the payment, so that the webhook knows who paid | DD-05, and FR-12 |
+| Each page can choose its layout, which gets the page's data | A new decision |
+| Font Awesome's styles are loaded first, or the icons are very large for a moment | A new decision |
+| 10 tokens, as a one-time purchase for 9 US dollars | FR-12, once the maintainer confirms the price |
+| A hard limit on what OpenAI may cost | NFR-05, and the runbook |
+| Hosted on DigitalOcean's App Platform, from GitHub's `main` | [Decision 1](#decisions-for-the-maintainer), then the [physical architecture](architecture.md#physical-architecture) and the runbook. Ask first whether it's still so |
+
+Only use a reason that the notes give. Where they only say what was done, "Not recorded" stays. Requirements and decisions keep their IDs,
+and new ones get the next number.
+
+**Done when** the page shows correctly on GitHub, every link works, and each row above is in its document or was turned down with a reason.
 
 ## Security review before any release
 
@@ -189,8 +236,9 @@ When one is decided, move the answer to the document it belongs to.
 
 | # | Decision | Suggested | Needed for |
 |---|---|---|---|
-| 1 | Is a copy of the site online, and where? Which one is QA, and is there a production? | | the [runbook](runbook.md#environments) and [architecture](architecture.md#physical-architecture) |
+| 1 | Is a copy of the site online, and where? Which one is QA, and is there a production? | The [original notes](implementation-plan.md) say DigitalOcean's App Platform: is it still there? | the [runbook](runbook.md#environments) and [architecture](architecture.md#physical-architecture), releasing and [task 7](#7-do-the-uat-script-once) |
 | 2 | Is this a product, or a portfolio project? | If only a portfolio: Stripe in test mode, and a small limit in OpenAI | how much of this plan to do |
-| 3 | Take tokens back when a payment is refunded? | Yes, by hand at first | the runbook |
+| 3 | Take tokens back when a payment is refunded? | Yes, by hand at first | [task 2](#2-fix-tokens-and-payments-with-the-first-tests), and the runbook |
 | 4 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
 | 5 | How long are accounts and posts kept, and how does a writer get or delete theirs? | | a release |
+| 6 | Is there any real user or payment data to keep? | | [task 2](#2-fix-tokens-and-payments-with-the-first-tests): whether balances need correcting |

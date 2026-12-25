@@ -1,22 +1,44 @@
 # Session handoff
 
-Practical notes for picking up the work in [maintenance-plan.md](maintenance-plan.md) in a new session. Read the plan first. Releasing, tasks
-and common problems are in [runbook.md](runbook.md).
+Where the work on Blog Standard stopped, what to do next, and practical notes for picking it up in a new session. Last updated 2026-12-25.
 
-**What to do next, and the open questions,** are in [next-session.md](next-session.md).
+The details of each task are in the [maintenance plan](maintenance-plan.md). Releasing, tasks and common problems are in the
+[runbook](runbook.md).
 
-## Where things stand (2026-12-24)
+**The repository is public.** Never describe a weakness here that isn't fixed. Those are in the maintainer's private
+`security-advisory` repository, in `blog-standard/findings.md`.
 
-The code was reviewed and these documents written. Nothing in the code has changed yet. There are no tests and no CI.
+## Start a session
 
-**Start here:** [task 1](maintenance-plan.md#1-make-saved-posts-open), a renamed file, then the packages and the security fixes.
+Give the new session access to both repositories, `blog-standard` and `security-advisory`, and paste:
 
-**The security findings aren't in this repository.** They're in the maintainer's private security repository.
+> Read `docs/session-handoff.md` and `docs/maintenance-plan.md` in `blog-standard`, and `README.md` and `blog-standard/findings.md` in the
+> private `security-advisory` repository. Tell me which open decisions block the first step, then start on it. Make one pull request
+> for each area, and never describe an unfixed weakness in the public repository.
+
+## Where it stopped
+
+- The code was reviewed and these documents written. No code has changed since.
+- Lint and build pass. There are no tests and no CI.
+- The main functions were tried in a local copy, with stand-ins. Auth0, Stripe's page and OpenAI itself weren't.
+- The [UAT script](uat-script.md) has never been done.
+- The plan's tasks were put in a new order and renumbered on 2026-12-25, and tidying the original implementation plan was added.
+
+## What to do next
+
+Follow the plan's [next steps](maintenance-plan.md#next-steps), in that order:
+
+1. **[Make saved posts open](maintenance-plan.md#1-make-saved-posts-open):** rename one file. No decision blocks it.
+2. **[Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests).** Ask for
+   [decisions](maintenance-plan.md#decisions-for-the-maintainer) 3 and 6 first.
+3. **[CI](maintenance-plan.md#3-add-ci),** then the [packages](maintenance-plan.md#4-update-the-packages) and the rest of the plan.
 
 **Only the maintainer can do these:**
 
-- Say where the site is hosted, and what it's for ([decisions](maintenance-plan.md#decisions-for-the-maintainer) 1 and 2).
-- Go through [the settings](security-review.md#4-settings-outside-the-code).
+- The "Do now" list at the top of the private findings.
+- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer). 1 and 2, where the site is hosted and what it's for, affect the most.
+- Go through [the settings](security-review.md#4-settings-outside-the-code): the host, Auth0, OpenAI, Stripe, MongoDB and GitHub.
+- Later, a ruleset on `main` that requires CI.
 
 ## Workflow
 
@@ -62,3 +84,11 @@ npm start                         # the built site
 - **The database's name is in the code,** six times: `client.db('blogstandard')`.
 - **Renaming a file only in its letter case** needs `git mv` on Windows and macOS.
 - **`new ObjectId(undefined)` makes a new random id.** It doesn't fail, so a missing id looks like "not found".
+
+## Before ending a session
+
+- Update the state of each task in the [maintenance plan](maintenance-plan.md#next-steps), and the
+  [release notes](release-notes.md) for what was merged.
+- Move each decision that was answered to the document it belongs to.
+- Update the state of each finding in the private repository.
+- Rewrite "Where it stopped" and "What to do next" on this page, and correct the rest where it changed.

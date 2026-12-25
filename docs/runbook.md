@@ -4,7 +4,7 @@ How to run Blog Standard: the settings, releasing, the tasks done by hand, and t
 [log](#log).
 
 The [maintenance plan](maintenance-plan.md) has the work still to do, the [release notes](release-notes.md) what changed, and the
-[session handoff](session-handoff.md) how to work on the code.
+[session handoff](session-handoff.md) what to do next and how to work on the code.
 
 **The repository is public.** Never write passwords, keys, database addresses or account emails here. A weakness that
 isn't fixed yet goes in the maintainer's private security repository, never here, in a commit or in a pull request.

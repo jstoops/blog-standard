@@ -28,14 +28,14 @@ isn't fixed yet goes in the maintainer's private security repository, never here
 All the pages, API routes, sign-in, webhook and database code was read, and most of it was tried in a throwaway copy with a local MongoDB, a
 stand-in for OpenAI and made-up sessions. No hosted site was touched.
 
-What the review covered, and what each fix must prove, is the table in
-[task 3 of the plan](maintenance-plan.md#3-security-review-and-fixes).
+What the review covered, and what each fix must prove, is in the tables in
+[tasks 2](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) and [5 of the plan](maintenance-plan.md#5-finish-the-security-fixes).
 
 **Findings fixed:** none yet. Add each here with its pull request once it's merged and deployed.
 
 ### 2. Packages and versions
 
-`npm audit` isn't clean on 2026-12-24. The updates are [task 2 of the plan](maintenance-plan.md#2-update-the-packages).
+`npm audit` isn't clean on 2026-12-24. The updates are [task 4 of the plan](maintenance-plan.md#4-update-the-packages).
 
 ### 3. Secrets
 

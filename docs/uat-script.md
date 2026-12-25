@@ -7,7 +7,7 @@ automated tests can't check: Auth0, Stripe, the AI itself, the hosted site, and 
 You don't need to know the code. Allow about 40 minutes, and do it in order: later steps use what earlier ones made.
 
 It was written from the code on 2026-12-24 and hasn't been tried yet. It says what **should** happen, so some steps fail until the plan's
-[known problems](maintenance-plan.md#5-fix-the-functionality-issues) are fixed.
+[known problems](maintenance-plan.md#6-fix-the-functionality-issues) are fixed.
 
 **The repository is public.** Make a private copy of this page to fill in. Never put passwords, card numbers or accounts in it, or in a
 screenshot.
