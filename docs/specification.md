@@ -47,7 +47,7 @@ The site doesn't do these today:
 - **IDs** are `BR` for business, `FR` for functional and `NFR` for non-functional. An ID never changes and is never used again. For a
   requirement that's dropped, keep the row and say so.
 - **Tested by:** there are no automated tests yet. "UAT" is a step in the [UAT script](uat-script.md), which hasn't been done yet.
-- **Gap** points to the problem in the [maintenance plan](maintenance-plan.md#5-fix-the-functionality-issues) (`F-..`), where the site
+- **Gap** points to the problem in the [maintenance plan](maintenance-plan.md#6-fix-the-functionality-issues) (`F-..`), where the site
   doesn't meet the requirement.
 - **A pull request that changes what the site does** changes this page too.
 
@@ -106,7 +106,7 @@ The site doesn't do these today:
 
 What the site **must** do. Whether each is met isn't stated here, whichever it is: that's for the
 [security review](security-review.md), which isn't finished. The tests for them are
-[task 3 of the plan](maintenance-plan.md#3-security-review-and-fixes).
+[tasks 2](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) and [5 of the plan](maintenance-plan.md#5-finish-the-security-fixes).
 
 | ID | Requirement | For |
 |---|---|---|
@@ -135,9 +135,9 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 
 | ID | Requirement | For | How | Gap |
 |---|---|---|---|---|
-| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | None | No tests or CI ([task 4](maintenance-plan.md#4-add-tests-and-ci)) |
+| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | None | No tests or CI ([tasks 2](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) and [3](maintenance-plan.md#3-add-ci)) |
 | NFR-41 | A release is checked first against real services, and by a person | BR-06 | [Releasing](runbook.md#releasing) | |
-| NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 2](maintenance-plan.md#2-update-the-packages) |
+| NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 4](maintenance-plan.md#4-update-the-packages) |
 | NFR-43 | Everything that differs between environments is a setting, not code | BR-06 | [Settings](runbook.md#settings) | F-07 |
 
 ## Traceability

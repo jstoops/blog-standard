@@ -206,7 +206,7 @@ it isn't guessed here.
 
 | ID | Date | Decision | Why | What it means for the site | Status |
 |---|---|---|---|---|---|
-| DD-01 | Original | Next.js 13 with the Pages Router | Not recorded | Data is loaded in `getServerSideProps` and API routes. The version no longer gets fixes | To be replaced ([task 2](maintenance-plan.md#2-update-the-packages)) |
+| DD-01 | Original | Next.js 13 with the Pages Router | Not recorded | Data is loaded in `getServerSideProps` and API routes. The version no longer gets fixes | To be replaced ([task 4](maintenance-plan.md#4-update-the-packages)) |
 | DD-02 | Original | Auth0 for sign-in | Not recorded | No passwords on the site. One more service to look after | In use |
 | DD-03 | Original | MongoDB, with its own driver and no schema | Not recorded | Nothing but the code checks the data | In use |
 | DD-04 | Original | Writers pay in advance, in tokens, through Stripe's own page | Not recorded | The balance must be right, since each post costs real money | In use |
