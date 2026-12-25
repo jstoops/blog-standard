@@ -48,13 +48,14 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 | `STRIPE_WEBHOOK_SECRET` | proves that a webhook is from Stripe; each endpoint has its own | yes |
 
 `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is in the sample, but nothing uses it. The number of tokens for a purchase, 10, is in
-`pages/api/webhooks/stripe.js`: change it together with the price.
+`lib/tokens.js`: change it together with the price. A checkout that was open while the price's id changed adds no tokens: add them
+[by hand](#change-a-balance-by-hand).
 
 ## Releasing
 
 **Before:**
 
-1. Lint and build pass, and the tests and CI once there are some.
+1. Lint, tests and build pass, and CI once there is one.
 2. **The same commit is on the QA site, and the [UAT script](uat-script.md) is approved for it.** It's the only test of Auth0, Stripe,
    OpenAI and the real database.
 3. The [security review](security-review.md) is done, and nothing critical or high is open.
@@ -79,9 +80,9 @@ release, and rename "Unreleased" in the release notes.
 
 ### Set up Stripe's webhook
 
-1. In Stripe, add an endpoint `https://<site>/api/webhooks/stripe`, for `payment_intent.succeeded` only.
+1. In Stripe, add an endpoint `https://<site>/api/webhooks/stripe`, for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded` only.
 2. Set `STRIPE_WEBHOOK_SECRET` to its signing secret, and deploy again.
-3. Buy tokens in test mode, and check that the balance goes up by 10.
+3. Buy tokens in test mode, and check that the balance goes up by 10. Refund it in full, and check that it goes down again.
 
 In development, `stripe listen --forward-to localhost:3000/api/webhooks/stripe` prints a secret of its own.
 
@@ -99,19 +100,28 @@ In development, `stripe listen --forward-to localhost:3000/api/webhooks/stripe` 
 
 3. Note the numbers in a private place, and look into anything that doesn't add up.
 
+### Refund a payment
+
+Refund it in Stripe. A **full** refund takes its 10 tokens back by itself, but never below 0. A **partial** one takes none:
+[change the balance by hand](#change-a-balance-by-hand) if some should go.
+
 ### Change a balance by hand
 
-**When:** a payment arrived but the tokens didn't, or after a refund. Find the user's id in Auth0 (it looks like `auth0|...`).
+**When:** a payment arrived but the tokens didn't, a partial refund, or a post that was cut off when the server stopped. For a payment,
+resend its event in Stripe first: it can only count once. Find the user's id in Auth0 (it looks like `auth0|...`).
 
 ```js
 db.users.updateOne({ auth0Id: '<id>' }, { $inc: { availableTokens: 10 } })
 ```
 
+If it's for a payment, add `$push: { payments: '<pi_...>' }` to the same update, so that a later event for it doesn't add them again.
+
 It should say that 1 was matched. Log it, without the id.
 
 ### Add the indexes
 
-Look for duplicates before the unique one:
+The code makes the unique one on `auth0Id` itself, and adds no tokens while it can't. The database's user must be allowed to make indexes, and
+there can be no duplicates. Look for them first:
 
 ```js
 db.users.aggregate([{ $group: { _id: '$auth0Id', n: { $sum: 1 } } }, { $match: { n: { $gt: 1 } } }])
@@ -150,7 +160,7 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 | "Generating..." doesn't stop | the AI or the database failed, or the request was refused (F-02, F-03) | look at the host's log, then reload the page |
 | OpenAI answers 401 or 429 in the log | a wrong key, or the budget is used up | correct the key, or see why the budget is gone before raising it |
 | "Add tokens" does nothing | Stripe refused: often `STRIPE_PRODUCT_PRICE_ID` isn't set, or is from the other mode | the host's log says why |
-| Paid, but no tokens | the webhook. In Stripe, look at its deliveries. None: [set it up](#set-up-stripes-webhook). 500: a wrong `STRIPE_WEBHOOK_SECRET`, or the database is down | correct it, then resend the event, and check the balance |
+| Paid, but no tokens | the webhook. In Stripe, look at its deliveries. None: [set it up](#set-up-stripes-webhook), with all three events. 400: a wrong `STRIPE_WEBHOOK_SECRET`. 500: Stripe or the database can't be reached, or the index [can't be made](#add-the-indexes). 200: the log says that it wasn't for tokens, so check `STRIPE_PRODUCT_PRICE_ID` | correct it, then resend the event, and check the balance |
 | Auth0 says "Callback URL mismatch" | the site's address isn't allowed in Auth0, or `AUTH0_BASE_URL` is wrong | correct both |
 | Every signed-in page fails for one person | their profile picture is on another host (F-11) | F-11 |
 

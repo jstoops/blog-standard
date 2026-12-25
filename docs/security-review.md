@@ -84,7 +84,8 @@ Only the maintainer can see most of these. Tick each one that matches, and add a
 
 - [ ] **People:** two-factor authentication on.
 - [ ] **Keys:** test keys everywhere but production, and unused keys removed.
-- [ ] **Webhook:** one endpoint for each environment, with its own signing secret, for `payment_intent.succeeded` only.
+- [ ] **Webhook:** one endpoint for each environment, with its own signing secret, for only the events in the
+  [runbook](runbook.md#set-up-stripes-webhook).
 
 **MongoDB:**
 

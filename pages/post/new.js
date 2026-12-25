@@ -95,7 +95,7 @@ export const getServerSideProps = withPageAuthRequired({
   async getServerSideProps(ctx) {
     const props = await getAppProps(ctx);
 
-    if (!props.availableTokens) {
+    if (!(props.availableTokens >= 1)) {
       return {
         redirect: {
           destination: '/token-topup',

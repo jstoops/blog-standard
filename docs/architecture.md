@@ -71,6 +71,7 @@ flowchart TB
     api["API routes: generatePost, getPosts, deletePost, addTokens"]
     auth["api/auth: Auth0's routes"]
     hook["api/webhooks/stripe"]
+    tokens["lib/tokens.js: every change to a balance"]
     mongo["lib/mongodb.js"]
   end
 
@@ -82,9 +83,10 @@ flowchart TB
   pages -- "page requests" --> ssr
   pages & ctx -- "fetch" --> api
   pages --> auth <--> auth0
-  ssr & api & hook --> mongo --> db
+  api & hook --> tokens --> mongo
+  ssr & api --> mongo --> db
   api --> openai & stripe
-  stripe -- "payment_intent.succeeded" --> hook
+  stripe -- "paid, refunded" --> hook
 ```
 
 | Part | Where |
@@ -94,6 +96,7 @@ flowchart TB
 | What every signed-in page loads | [`utils/getAppProps.js`](../utils/getAppProps.js) |
 | Layout with the sidebar | [`components/AppLayout/`](../components/AppLayout) |
 | List of posts in the browser | [`context/postsContext.js`](../context/postsContext.js) |
+| Every change to a balance | [`lib/tokens.js`](../lib/tokens.js) |
 | Database connection | [`lib/mongodb.js`](../lib/mongodb.js) |
 
 Pages are protected with Auth0's `withPageAuthRequired`, and the routes for posts with `withApiAuthRequired`. Every query for a post
@@ -109,6 +112,8 @@ erDiagram
     ObjectId _id PK
     string auth0Id "Auth0's id of the user"
     int availableTokens
+    array payments "Stripe payments whose tokens were added"
+    array refunds "Stripe payments that were refunded"
   }
   posts {
     ObjectId _id PK
@@ -122,7 +127,8 @@ erDiagram
   }
 ```
 
-MongoDB has no schema and the code makes no indexes. A user's record is made by their **first purchase**, not when they sign up.
+MongoDB has no schema. The code makes one index, a unique one on `auth0Id`, when the first payment arrives after a start. A user's record is
+made by their **first purchase**, not when they sign up.
 Name, email and picture stay at Auth0, and come with the session.
 
 ### Generating a post
@@ -137,17 +143,18 @@ sequenceDiagram
 
   Writer->>Page: topic and keywords
   Page->>API: POST
-  API->>DB: does the user have tokens?
+  API->>DB: take one token, if there is one
   API->>AI: write the post, as Markdown
   AI-->>API: post
   API->>AI: write a title and description for it, as JSON
   AI-->>API: title and description
-  API->>DB: take one token, and save the post
+  API->>DB: save the post
   API-->>Page: the post's id
   Page->>Writer: opens the post
 ```
 
-Two requests are made to OpenAI for each post, both to `gpt-4o-mini`. Nothing is shown until both are done.
+Two requests are made to OpenAI for each post, both to `gpt-4o-mini`. Nothing is shown until both are done. If anything
+fails after the token was taken, it's given back.
 
 ### Buying tokens
 
@@ -166,9 +173,12 @@ sequenceDiagram
   Stripe-->>Page: address of Stripe's page
   Writer->>Stripe: pays
   Stripe-->>Writer: back to the thank-you page
-  Stripe->>Hook: payment_intent.succeeded, signed
-  Hook->>DB: add 10 tokens
+  Stripe->>Hook: checkout.session.completed, signed
+  Hook->>Stripe: what was bought?
+  Hook->>DB: add 10 tokens, once for this payment
 ```
+
+A full refund in Stripe sends `charge.refunded`, and the webhook takes the 10 tokens back, once, and never below 0.
 
 The site never sees a card number. The thank-you page shows before the tokens are added, if Stripe's message is slow.
 
@@ -214,3 +224,8 @@ it isn't guessed here.
 | DD-06 | Original | `gpt-4o-mini`, in two requests: the post, then its title and description | Not recorded | The model is written in the code, not a setting | In use |
 | DD-07 | Original | The topic and keywords are marked off with triple hyphens in the instructions to the AI | To stop a topic from changing the instructions ([README](../README.md)) | It helps, but is no guarantee | In use |
 | DD-08 | Original | Posts are shown with `react-markdown`, without raw HTML | Not recorded | HTML in a post shows as text and can't run | In use |
+| DD-09 | 2026-12-25 | A token is taken before the AI is asked, and given back if the post can't be made | Requests at the same moment can't use the same token | If the server stops in the middle of a post, that token isn't given back, and is corrected by hand | In use |
+| DD-10 | 2026-12-25 | The payments that were counted are kept in the user's own record | Adding the tokens and noting the payment is then one update, which can't half succeed, and needs no transaction. Stripe can send an event more than once | `auth0Id` must be unique, so the code makes that index | In use |
+| DD-11 | 2026-12-25 | Tokens are added when Stripe's checkout is paid, after asking Stripe which price was bought | Other payments in the same Stripe account don't count | One more request to Stripe for each purchase. After a price change, a checkout that was already open adds no tokens | In use |
+| DD-12 | 2026-12-25 | A full refund takes the 10 tokens back by itself, and a partial one takes none | The maintainer's decision. How many tokens a part is worth isn't defined | Tokens that were already used can't be taken back: the balance stops at 0 | In use |
+| DD-13 | 2026-12-25 | Tests run with Vitest, and use a real local MongoDB | What matters most, requests at the same moment, can't be seen with a stand-in for the database | The tests need a MongoDB on the same computer | In use |
