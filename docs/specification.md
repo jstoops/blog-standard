@@ -86,7 +86,7 @@ The site doesn't do these today:
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
 | FR-20 | A topic and keywords, each of 1 to 80 characters, give a post in Markdown, a title and a description | BR-01 | UAT 7, 8 | |
-| FR-21 | The page shows that it's working, and opens the post when it's done | BR-01 | UAT 7, 8 | F-01 |
+| FR-21 | The page shows that it's working, and opens the post when it's done | BR-01 | UAT 7, 8 | |
 | FR-22 | A post costs one token | BR-03, BR-04 | UAT 9 | |
 | FR-23 | If a post can't be made, the writer is told why, keeps the token and what they typed | BR-03, BR-07 | None | F-02, F-03 |
 | FR-24 | A post that the AI has written isn't lost when a later step fails | BR-01 | None | F-10 |
@@ -95,7 +95,7 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-30 | A post's page shows its title, description, keywords and text | BR-01 | UAT 8, 10 | F-01, F-06 |
+| FR-30 | A post's page shows its title, description, keywords and text | BR-01 | UAT 8, 10 | F-06 |
 | FR-31 | The sidebar lists the writer's posts, newest first, and loads more on request | BR-01 | UAT 12, 13 | F-04, F-05 |
 | FR-32 | A writer can delete a post, after confirming | BR-01 | UAT 14 | F-02 |
 | FR-33 | Writers only see and delete their own posts | BR-05 | UAT 16 | |

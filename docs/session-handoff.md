@@ -18,7 +18,8 @@ Give the new session access to both repositories, `blog-standard` and `security-
 
 ## Where it stopped
 
-- The code was reviewed and these documents written. No code has changed since.
+- The code was reviewed and these documents written. Then [task 1](maintenance-plan.md#1-make-saved-posts-open), a renamed file, made
+  saved posts open on Linux. No other code has changed.
 - Lint and build pass. There are no tests and no CI.
 - The main functions were tried in a local copy, with stand-ins. Auth0, Stripe's page and OpenAI itself weren't.
 - The [UAT script](uat-script.md) has never been done.
@@ -28,10 +29,9 @@ Give the new session access to both repositories, `blog-standard` and `security-
 
 Follow the plan's [next steps](maintenance-plan.md#next-steps), in that order:
 
-1. **[Make saved posts open](maintenance-plan.md#1-make-saved-posts-open):** rename one file. No decision blocks it.
-2. **[Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests).** Ask for
+1. **[Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests).** Ask for
    [decisions](maintenance-plan.md#decisions-for-the-maintainer) 3 and 6 first.
-3. **[CI](maintenance-plan.md#3-add-ci),** then the [packages](maintenance-plan.md#4-update-the-packages) and the rest of the plan.
+2. **[CI](maintenance-plan.md#3-add-ci),** then the [packages](maintenance-plan.md#4-update-the-packages) and the rest of the plan.
 
 **Only the maintainer can do these:**
 
@@ -73,7 +73,7 @@ npm start                         # the built site
   - signed webhooks: `stripe.webhooks.generateTestHeaderString`
 
   This is how the "Seen" problems in the plan were reproduced.
-- **Work on Linux,** or F-01 may not show.
+- **Work on Linux,** or a file name in the wrong letter case, like F-01, may not show.
 
 ## Gotchas
 

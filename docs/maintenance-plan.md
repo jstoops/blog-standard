@@ -20,7 +20,8 @@ Checked 2026-12-24 on `50c861d`, with Node.js 22.
 | CI | none |
 | Main functions, by hand | tried in a throwaway copy with a local MongoDB and a stand-in for OpenAI. Auth0, Stripe's page and OpenAI itself weren't tried |
 
-**The most important problem that isn't about security:** saved posts can't be opened on a Linux server (F-01).
+**The most important problem that isn't about security:** when a post can't be made, the page waits for ever
+and doesn't say why (F-02, F-03).
 
 ## Approach
 
@@ -45,23 +46,25 @@ In priority order.
 
 | # | Task | State |
 |---|---|---|
-| 1 | [Make saved posts open](#1-make-saved-posts-open) | to do: one renamed file |
+| 1 | [Make saved posts open](#1-make-saved-posts-open) | done 2026-12-25 |
 | 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | code reviewed 2026-12-24; fixes and tests to do |
 | 3 | [Add CI](#3-add-ci) | to do |
 | 4 | [Update the packages](#4-update-the-packages) | to do |
 | 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
-| 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 to F-03 are fixed in tasks 1 and 5 |
+| 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 is fixed, and F-02 and F-03 are in task 5 |
 | 7 | [Do the UAT script once](#7-do-the-uat-script-once) | to do; required before production |
 | 8 | [Clean up](#8-clean-up) | to do |
 | 9 | [Tidy the original implementation plan](#9-tidy-the-original-implementation-plan) | to do; documents only, so it can be done at any time |
 
 ### 1. Make saved posts open
 
-The page's file is `pages/post/[postid].js`, but the code reads `params.postId`, with a capital I. On Windows and macOS this can go
+**Done 2026-12-25.** The page's file was `pages/post/[postid].js`, but the code reads `params.postId`, with a capital I. On Windows and macOS this can go
 unnoticed, because a file renamed only in its letter case may not be renamed in Git. On Linux, which hosts use, every post's page
-sends the writer back to New post, also right after it was made and paid for.
+sent the writer back to New post, also right after it was made and paid for.
 
-Rename it in Git: `git mv 'pages/post/[postid].js' 'pages/post/[postId].js'`. Tried in a copy on Linux: posts then open.
+It was renamed to `[postId].js`. The old and new builds were compared on Linux, with a local MongoDB and a made-up session. In the old one no
+post opened. In the new one the newest and an older post opened, also from the sidebar, a post could be deleted, and another writer's post
+still didn't open. There's no automated test yet: the browser test in [task 3](#3-add-ci) must cover it.
 
 ### 2. Fix tokens and payments, with the first tests
 
@@ -97,7 +100,7 @@ What needs tests, in all the tasks:
 - **CI** on every push, like the [prostore](https://github.com/jstoops/prostore) project's: lint, tests, build and `npm audit`, with MongoDB as a
   service in GitHub Actions. `npm audit` fails until [task 4](#4-update-the-packages) is done: let it only report until then.
 - **One browser test:** sign in with a made-up session, generate a post with a stand-in for OpenAI, open it, delete it. It must run on Linux,
-  where F-01 shows.
+  where F-01 would show.
 - **Then** add CodeQL, and a ruleset on `main` that requires them. The maintainer sets the ruleset.
 
 ### 4. Update the packages
@@ -141,7 +144,7 @@ was found in the code and still needs reproducing.
 
 | ID | Problem | How it was found | Fix |
 |---|---|---|---|
-| F-01 | A saved post can't be opened on Linux: its page goes back to New post | Seen | [Task 1](#1-make-saved-posts-open) |
+| F-01 | A saved post can't be opened on Linux: its page goes back to New post | Seen | Fixed in [task 1](#1-make-saved-posts-open) |
 | F-02 | A request that is refused never gets an answer: generating without tokens, or with an empty or too long topic, `getPosts` for someone who hasn't bought tokens, `deletePost` with an id that isn't valid, and anything but POST to the webhook | Seen | `res.status(...).json(...)`, not `res.status(...)` alone, and answer in every `catch` |
 | F-03 | When a post can't be made, the page stays on "Generating..." for ever, and what was typed is lost | Seen | Stop it when there's no `postId`, and show the message |
 | F-04 | "Load more posts" does nothing for a writer without posts, and logs an error: it reads the last post of an empty list | Seen | Hide it when the list is empty |
