@@ -52,6 +52,7 @@ In priority order.
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
 | 7 | [Clean up](#7-clean-up) | to do |
+| 8 | [Tidy the original implementation plan](#8-tidy-the-original-implementation-plan) | to do; documents only, so it can be done at any time |
 
 ### 1. Make saved posts open
 
@@ -148,6 +149,35 @@ was found in the code and still needs reproducing.
 - `success.js` has a `handleClick` that nothing calls. `post/new.js` imports `faL` and Next.js's internal `redirect` without using them.
 - `className='resize=none ...'` on the New post form should be `resize-none`.
 - Rename the package: it's still `nextjs-openai-starter`.
+
+### 8. Tidy the original implementation plan
+
+[implementation-plan.md](implementation-plan.md) has the maintainer's notes from building the site in 2025. It's the only record of how, and
+partly why, it was built that way. One pull request, without code changes:
+
+1. **Fix the Markdown.** One title, real headings (`# Heading`, not `#Heading`), nested lists, code blocks with a language, links with a
+   text, and the typing errors. Say at the top that it's a record of the original build, not instructions for today.
+2. **Make the build steps concise.** Keep the order and what was done at each step. Link to the code instead of copying it, and to the
+   [runbook](runbook.md#set-up-a-new-site) for setting up Auth0, Stripe and the webhook. Before a step or a problem's fix is cut,
+   check that the runbook has it, and add it there if not.
+3. **Correct what doesn't match the code,** such as `OPEN_API_KEY` (it's `OPENAI_API_KEY`), and `http://` for the Auth0 tenant (it needs `https://`).
+4. **Move the reasoning** to the document it belongs to, before shortening the text it comes from:
+
+| In the notes | Use it for |
+|---|---|
+| The AI model must support JSON mode, which gives the title and description | The why of DD-06 in the [decision log](architecture.md#design-decision-log), and FR-20 in the [specification](specification.md#generating) |
+| Triple hyphens stop a topic from changing the instructions | DD-07: name the notes as the source. The README has this by mistake under React Markdown: correct it there |
+| The user's id goes with the payment, so that the webhook knows who paid | DD-05, and FR-12 |
+| Each page can choose its layout, which gets the page's data | A new decision |
+| Font Awesome's styles are loaded first, or the icons are very large for a moment | A new decision |
+| 10 tokens, as a one-time purchase for 9 US dollars | FR-12, once the maintainer confirms the price |
+| A hard limit on what OpenAI may cost | NFR-05, and the runbook |
+| Hosted on DigitalOcean's App Platform, from GitHub's `main` | [Decision 1](#decisions-for-the-maintainer), then the [physical architecture](architecture.md#physical-architecture) and the runbook. Ask first whether it's still so |
+
+Only use a reason that the notes give. Where they only say what was done, "Not recorded" stays. Requirements and decisions keep their IDs,
+and new ones get the next number.
+
+**Done when** the page shows correctly on GitHub, every link works, and each row above is in its document or was turned down with a reason.
 
 ## Security review before any release
 

@@ -34,6 +34,9 @@ In this order, one pull request each:
 5. **Input, cost and the rest** of the security fixes, with F-02 and F-03.
 6. **[The other functionality issues](maintenance-plan.md#5-fix-the-functionality-issues),** then the UAT script.
 
+At any time, as it only changes documents: **[tidy the original implementation plan](maintenance-plan.md#8-tidy-the-original-implementation-plan).** It may
+also help to answer question 1 below.
+
 ## Open questions
 
 For the maintainer. Write the answer in the document it belongs to, and remove the row here.
