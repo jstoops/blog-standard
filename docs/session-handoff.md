@@ -21,7 +21,7 @@ Give the new session access to both repositories, `blog-standard` and `security-
 | Task | State |
 |---|---|
 | [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
-| [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | done, in a pull request: [#5](https://github.com/jstoops/blog-standard/pull/5). Check whether it's merged |
+| [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | merged, [#5](https://github.com/jstoops/blog-standard/pull/5) |
 | [3. Add CI](maintenance-plan.md#3-add-ci) | **next,** not started |
 
 - Lint, the 43 tests and the build pass. There is no CI.
@@ -31,15 +31,15 @@ Give the new session access to both repositories, `blog-standard` and `security-
 
 ## What to do next
 
-1. **If task 2 isn't merged,** ask the maintainer. Task 3 needs its tests, so don't start from a `main` without them.
-2. **[CI](maintenance-plan.md#3-add-ci).** No decision blocks it. It needs a MongoDB service, with its address in `TEST_MONGODB_URI`, and `MONGODB_URI` set
+1. **[CI](maintenance-plan.md#3-add-ci).** No decision blocks it. It needs a MongoDB service, with its address in `TEST_MONGODB_URI`, and `MONGODB_URI` set
    for the build. `npm audit` can only report until the packages are updated.
-3. **[Packages](maintenance-plan.md#4-update-the-packages),** then the rest of the plan, in its order.
+2. **[Packages](maintenance-plan.md#4-update-the-packages),** then the rest of the plan, in its order.
 
 **Only the maintainer can do these:**
 
 - The "Do now" list at the top of the private findings.
-- Once task 2 is merged, set its findings to "Merged" in the private repository. The session that fixed them could only read it.
+- Set the findings that task 2 fixed to "Merged" in the private repository, with #5. The session that fixed them could only read it. A session
+  that may write to it can do this first.
 - Set the new [webhook events](runbook.md#set-up-stripes-webhook) in Stripe, before the version with task 2 is used.
 - Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer). 1 and 2, where the site is hosted and what it's for, affect the most.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): the host, Auth0, OpenAI, Stripe, MongoDB and GitHub.
