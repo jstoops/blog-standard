@@ -62,7 +62,7 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 
 **Deploy:** † merge to `main`, if the host deploys from it.
 
-**After:** signing in works, the balance shows, a post can be generated and **opened** (F-01), and Stripe's webhook answers 200. **Log** the
+**After:** signing in works, the balance shows, a post can be generated and **opened**, and Stripe's webhook answers 200. **Log** the
 release, and rename "Unreleased" in the release notes.
 
 **To roll back:** † deploy the previous version again at the host.
@@ -147,7 +147,6 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 | Problem | Cause | Fix |
 |---|---|---|
 | The build stops with `Invalid/Missing environment variable: "MONGODB_URI"` | it isn't set | set it, to anything for a build without a database |
-| A new post doesn't open, and New post shows again | F-01 | [task 1](maintenance-plan.md#1-make-saved-posts-open) |
 | "Generating..." doesn't stop | the AI or the database failed, or the request was refused (F-02, F-03) | look at the host's log, then reload the page |
 | OpenAI answers 401 or 429 in the log | a wrong key, or the budget is used up | correct the key, or see why the budget is gone before raising it |
 | "Add tokens" does nothing | Stripe refused: often `STRIPE_PRODUCT_PRICE_ID` isn't set, or is from the other mode | the host's log says why |

@@ -9,7 +9,9 @@ commit, and start a new "Unreleased" above it.
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+
+- Saved posts can be opened on Linux, also right after they're generated ([#4](https://github.com/jstoops/blog-standard/pull/4))
 
 ## First version
 

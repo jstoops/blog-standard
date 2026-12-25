@@ -89,7 +89,7 @@ flowchart TB
 
 | Part | Where |
 |---|---|
-| Pages | [`pages/`](../pages): home, `post/new`, `post/[postid]`, `token-topup`, `success` |
+| Pages | [`pages/`](../pages): home, `post/new`, `post/[postId]`, `token-topup`, `success` |
 | API routes | [`pages/api/`](../pages/api) |
 | What every signed-in page loads | [`utils/getAppProps.js`](../utils/getAppProps.js) |
 | Layout with the sidebar | [`components/AppLayout/`](../components/AppLayout) |
