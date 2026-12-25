@@ -12,19 +12,19 @@ commit, and start a new "Unreleased" above it.
 ### Before deploying
 
 - In Stripe, set the webhook's events to `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded` ([runbook](runbook.md#set-up-stripes-webhook)).
-  `payment_intent.succeeded` no longer adds tokens.
+  `payment_intent.succeeded` no longer adds tokens ([#5](https://github.com/jstoops/blog-standard/pull/5))
 
 ### Added
 
-- A full refund in Stripe takes the 10 tokens back
-- The first automated tests: `npm test`, with a local MongoDB
+- A full refund in Stripe takes the 10 tokens back ([#5](https://github.com/jstoops/blog-standard/pull/5))
+- The first automated tests: `npm test`, with a local MongoDB ([#5](https://github.com/jstoops/blog-standard/pull/5))
 
 ### Fixed
 
-- One token gives one post, also with many requests at the same moment, and a post that can't be made gives the token back
-- Each payment for tokens counts exactly once, and other payments don't count
-- Generating without tokens, or with a topic that's empty or too long, gets an answer. So does anything but POST to the webhook
-- A webhook with a wrong signature is refused with 400
+- One token gives one post, also with many requests at the same moment, and a post that can't be made gives the token back ([#5](https://github.com/jstoops/blog-standard/pull/5))
+- Each payment for tokens counts exactly once, and other payments don't count ([#5](https://github.com/jstoops/blog-standard/pull/5))
+- Generating without tokens, or with a topic that's empty or too long, gets an answer. So does anything but POST to the webhook ([#5](https://github.com/jstoops/blog-standard/pull/5))
+- A webhook with a wrong signature is refused with 400 ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - Saved posts can be opened on Linux, also right after they're generated ([#4](https://github.com/jstoops/blog-standard/pull/4))
 
 ## First version

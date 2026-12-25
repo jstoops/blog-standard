@@ -18,25 +18,29 @@ Give the new session access to both repositories, `blog-standard` and `security-
 
 ## Where it stopped
 
-- The code was reviewed and these documents written. Then [task 1](maintenance-plan.md#1-make-saved-posts-open), a renamed file, made
-  saved posts open on Linux.
-- **[Task 2](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) is done:** tokens, payments and refunds, with the first tests. It
-  was tried with signed events and a real MongoDB, but not with Stripe itself.
-- Lint, tests and build pass. There is no CI.
-- The main functions were tried in a local copy, with stand-ins. Auth0, Stripe's page and OpenAI itself weren't.
-- The [UAT script](uat-script.md) has never been done.
-- The plan's tasks were put in a new order and renumbered on 2026-12-25, and tidying the original implementation plan was added.
+| Task | State |
+|---|---|
+| [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
+| [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | done, in a pull request: [#5](https://github.com/jstoops/blog-standard/pull/5). Check whether it's merged |
+| [3. Add CI](maintenance-plan.md#3-add-ci) | **next,** not started |
+
+- Lint, the 43 tests and the build pass. There is no CI.
+- **Not tried yet:** Auth0, Stripe's own page and events, and a real answer from OpenAI. They were replaced with stand-ins, and the
+  [UAT script](uat-script.md) has never been done.
+- The site is in development and was never released, so there is no user or payment data to protect.
 
 ## What to do next
 
-Follow the plan's [next steps](maintenance-plan.md#next-steps), in that order:
-
-1. **[CI](maintenance-plan.md#3-add-ci).** No decision blocks it.
-2. **[Packages](maintenance-plan.md#4-update-the-packages),** then the rest of the plan.
+1. **If task 2 isn't merged,** ask the maintainer. Task 3 needs its tests, so don't start from a `main` without them.
+2. **[CI](maintenance-plan.md#3-add-ci).** No decision blocks it. It needs a MongoDB service, with its address in `TEST_MONGODB_URI`, and `MONGODB_URI` set
+   for the build. `npm audit` can only report until the packages are updated.
+3. **[Packages](maintenance-plan.md#4-update-the-packages),** then the rest of the plan, in its order.
 
 **Only the maintainer can do these:**
 
 - The "Do now" list at the top of the private findings.
+- Once task 2 is merged, set its findings to "Merged" in the private repository. The session that fixed them could only read it.
+- Set the new [webhook events](runbook.md#set-up-stripes-webhook) in Stripe, before the version with task 2 is used.
 - Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer). 1 and 2, where the site is hosted and what it's for, affect the most.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): the host, Auth0, OpenAI, Stripe, MongoDB and GitHub.
 - Later, a ruleset on `main` that requires CI.
@@ -69,12 +73,18 @@ npm start                         # the built site
 ## In a cloud session
 
 - **Auth0, Stripe and OpenAI may be blocked,** and no hosted database can be reached. Never ask for its address in the chat.
-- **To run the real site,** use a **throwaway copy** with a local MongoDB (the `mongodb` package of conda-forge works), and:
+- **To run the real site,** use a **throwaway copy** with a local MongoDB (see below), and:
   - a made-up session: `generateSessionCookie` from `@auth0/nextjs-auth0/testing`, with the same `AUTH0_SECRET`, sent as the cookie `appSession`
   - a small local server in place of OpenAI: set `basePath` in `new Configuration(...)` to it
   - signed webhooks: `stripe.webhooks.generateTestHeaderString`
 
   This is how the "Seen" problems in the plan were reproduced.
+- **A local MongoDB,** for `npm test` too. Get `micromamba` from its GitHub releases, and then, in a folder outside the repository:
+
+  ```bash
+  ./micromamba create -y -p ./env -c conda-forge --override-channels mongodb
+  mkdir db && ./env/bin/mongod --dbpath ./db --port 27017 --bind_ip 127.0.0.1
+  ```
 - **Work on Linux,** or a file name in the wrong letter case, like F-01, may not show.
 
 ## Gotchas
@@ -85,6 +95,8 @@ npm start                         # the built site
 - **The webhook needs the raw body:** keep `bodyParser: false`.
 - **The database's name is in the code,** six times: `client.db('blogstandard')`.
 - **Only change a balance in `lib/tokens.js`,** in one update. Reading it first and writing it later lets two requests use the same token.
+- **`findOneAndUpdate` gives `{ value }` in this version of `mongodb`,** and the record itself from version 6. `takeToken` depends on it, and its
+  tests show it.
 - **Renaming a file only in its letter case** needs `git mv` on Windows and macOS.
 - **`new ObjectId(undefined)` makes a new random id.** It doesn't fail, so a missing id looks like "not found".
 
