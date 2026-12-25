@@ -13,7 +13,7 @@ Checked 2026-12-24 on `50c861d`, with Node.js 22.
 
 | Check | Result |
 |---|---|
-| Automated tests | none |
+| Automated tests | tokens and payments, since [task 2](#2-fix-tokens-and-payments-with-the-first-tests) |
 | Lint (`npm run lint`) | clean |
 | Build (`npm run build`) | works. It doesn't need a database or the services, only `MONGODB_URI` set |
 | Packages (`npm audit`) | not clean: [task 4](#4-update-the-packages) |
@@ -47,7 +47,7 @@ In priority order.
 | # | Task | State |
 |---|---|---|
 | 1 | [Make saved posts open](#1-make-saved-posts-open) | done 2026-12-25 |
-| 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | code reviewed 2026-12-24; fixes and tests to do |
+| 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | done 2026-12-25 |
 | 3 | [Add CI](#3-add-ci) | to do |
 | 4 | [Update the packages](#4-update-the-packages) | to do |
 | 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
@@ -68,31 +68,30 @@ still didn't open. There's no automated test yet: the browser test in [task 3](#
 
 ### 2. Fix tokens and payments, with the first tests
 
-The code was reviewed on 2026-12-24. **What was found is with the maintainer, not here.** Once each is fixed, list it in
-[security-review.md](security-review.md) and the release notes. This goes before the packages, so that tests protect the tokens while the
-packages change.
+**Done 2026-12-25.** Every change to a balance is now in [`lib/tokens.js`](../lib/tokens.js), and why it works as it does is in the
+[decision log](architecture.md#design-decision-log), DD-09 to DD-13. The code was reviewed on 2026-12-24. **What was found is with the
+maintainer, not here.** Once each fix is deployed, list it in [security-review.md](security-review.md).
 
-Each area is done when its tests pass, and fail without the change:
+What the tests show. They were checked against the old way of generating a post, and against copies of the new code with one protection taken
+out at a time: each made at least one test fail.
 
 | Area | What the tests must show |
 |---|---|
 | Tokens | The right balance after each post, each failure, and many requests at the same moment |
 | Payments | Tokens added once for each completed payment for this product, and for nothing else |
+| Refunds | A full refund takes the tokens back once, never below 0, whichever message arrives first |
 
-There are no tests to build on yet, so set up both kinds here:
-
-- **Unit tests** for the API routes and `postsContext`, with stand-ins for Auth0, OpenAI and Stripe. Jest or Vitest. Start with the routes for
-  tokens and payments.
-- **Database tests** with a real local MongoDB, above all for tokens, where two requests at the same moment matter. Read its address
-  from `TEST_MONGODB_URI`, and refuse to start if it isn't local.
+The tests in [`tests/`](../tests) call the API routes with stand-ins for Auth0, OpenAI and the requests to Stripe, and with a real local MongoDB. They
+read its address from `TEST_MONGODB_URI`, and refuse to start if it isn't local. Add the tests of the later tasks to them, also for
+`postsContext`.
 
 What needs tests, in all the tasks:
 
 | Priority | Functionality | Tested now | Task |
 |---|---|---|---|
-| 1 | Taking and adding tokens | Nothing | 2 |
+| 1 | Taking and adding tokens | Yes | 2 |
 | 1 | Who may see and delete a post | Nothing | 5 |
-| 2 | Generating, and every way it can fail | Nothing | 5 |
+| 2 | Generating, and every way it can fail | Only what it does to the balance | 5 |
 | 3 | The sidebar's list | Nothing | 6 |
 
 ### 3. Add CI
@@ -145,7 +144,7 @@ was found in the code and still needs reproducing.
 | ID | Problem | How it was found | Fix |
 |---|---|---|---|
 | F-01 | A saved post can't be opened on Linux: its page goes back to New post | Seen | Fixed in [task 1](#1-make-saved-posts-open) |
-| F-02 | A request that is refused never gets an answer: generating without tokens, or with an empty or too long topic, `getPosts` for someone who hasn't bought tokens, `deletePost` with an id that isn't valid, and anything but POST to the webhook | Seen | `res.status(...).json(...)`, not `res.status(...)` alone, and answer in every `catch` |
+| F-02 | A request that is refused never gets an answer: `getPosts` for someone who hasn't bought tokens, and `deletePost` with an id that isn't valid. Generating and the webhook were fixed in task 2 | Seen | `res.status(...).json(...)`, not `res.status(...)` alone, and answer in every `catch` |
 | F-03 | When a post can't be made, the page stays on "Generating..." for ever, and what was typed is lost | Seen | Stop it when there's no `postId`, and show the message |
 | F-04 | "Load more posts" does nothing for a writer without posts, and logs an error: it reads the last post of an empty list | Seen | Hide it when the list is empty |
 | F-05 | Opening a post that isn't one of the 2 newest loads **all** newer posts, with their full text: the date to load from is never set | Seen | Return `postCreated` from the page. In `getPosts`, only return the id, topic and date |
@@ -155,7 +154,7 @@ was found in the code and still needs reproducing.
 | F-09 | Stripe's page has no way back to the site, as `cancel_url` isn't set. The thank-you page doesn't say how many tokens were bought | Read | Set it. Say that 10 tokens are on their way |
 | F-10 | If the title and description fail, the post that was already written is thrown away | Read | Ask for all three in one request, or save the post first |
 | F-11 | A profile picture that isn't from Gravatar or Google stops every signed-in page from showing, because Next.js refuses other hosts | Read | Show the initial for other hosts, or `unoptimized` |
-| F-12 | A webhook with a wrong signature is refused with 500, not 400 | Seen | Answer 400 and stop |
+| F-12 | A webhook with a wrong signature is refused with 500, not 400 | Seen | Fixed in [task 2](#2-fix-tokens-and-payments-with-the-first-tests) |
 
 ### 7. Do the UAT script once
 
@@ -229,8 +228,8 @@ decision: fix it by a date, or accept it and say why.
 
 ### Check the database's indexes
 
-**Whenever a change adds a query.** The code makes no indexes, and MongoDB only has the one on `_id`. The queries need `posts` by
-`userId` and `created`, and `users` by `auth0Id`, which should also be unique. Look for duplicates first. How is in the
+**Whenever a change adds a query.** The code only makes the unique one on `users` by `auth0Id`. The queries also need `posts` by
+`userId` and `created`. How is in the
 [runbook](runbook.md#add-the-indexes).
 
 ## Decisions for the maintainer
@@ -239,9 +238,7 @@ When one is decided, move the answer to the document it belongs to.
 
 | # | Decision | Suggested | Needed for |
 |---|---|---|---|
-| 1 | Is a copy of the site online, and where? Which one is QA, and is there a production? | The [original notes](implementation-plan.md) say DigitalOcean's App Platform: is it still there? | the [runbook](runbook.md#environments) and [architecture](architecture.md#physical-architecture), releasing and [task 7](#7-do-the-uat-script-once) |
+| 1 | Is a copy of the site online, and where? Which one is QA? There is no production: the site is in development and was never released | The [original notes](implementation-plan.md) say DigitalOcean's App Platform: is it still there? | the [runbook](runbook.md#environments) and [architecture](architecture.md#physical-architecture), releasing and [task 7](#7-do-the-uat-script-once) |
 | 2 | Is this a product, or a portfolio project? | If only a portfolio: Stripe in test mode, and a small limit in OpenAI | how much of this plan to do |
-| 3 | Take tokens back when a payment is refunded? | Yes, by hand at first | [task 2](#2-fix-tokens-and-payments-with-the-first-tests), and the runbook |
 | 4 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
 | 5 | How long are accounts and posts kept, and how does a writer get or delete theirs? | | a release |
-| 6 | Is there any real user or payment data to keep? | | [task 2](#2-fix-tokens-and-payments-with-the-first-tests): whether balances need correcting |

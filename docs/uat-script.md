@@ -18,7 +18,7 @@ screenshot.
 |---|---|---|
 | Its MongoDB | Saving and reading everything | 6, 9, 11 to 14 |
 | Auth0 | Signing up, in and out | 2, 16, 17 |
-| Stripe's test mode, and its webhook | Buying tokens | 4 to 6 |
+| Stripe's test mode, and its webhook | Buying tokens, and refunds | 4 to 6, 21 |
 | OpenAI | A real post | 7, 8 |
 | People with different accounts | That posts are private | 16 |
 | Other browsers and phones | How it looks and works there | 18 to 20 |
@@ -95,14 +95,20 @@ In each: sign in, open a post, open New post, and go back. Nothing overlaps or i
 | 19 | | Safari on a Mac | all of it works | ☐ | ☐ | ☐ |
 | 20 | | Firefox, and Edge | all of it works | ☐ | ☐ | ☐ |
 
-## 6. Put things back
+## 6. A refund
+
+| # | P1 | What to do | What should happen | Pass | Fail |
+|---|---|---|---|---|---|
+| 21 | P1 | Note your tokens. Ask the maintainer to refund your payment in full in Stripe. Wait 10 seconds, then reload the page | 10 tokens fewer, or 0 if you had fewer than 10 | ☐ | ☐ |
+
+## 7. Put things back
 
 Do this even if steps failed.
 
 | # | P1 | What to do | What should happen | Pass | Fail |
 |---|---|---|---|---|---|
-| 21 |  | Delete the posts you made, and sign out everywhere | The list is empty | ☐ | ☐ |
-| 22 |  | Tell the maintainer which two accounts you made | They [delete them](runbook.md#delete-an-account) | ☐ | ☐ |
+| 22 |  | Delete the posts you made, and sign out everywhere | The list is empty | ☐ | ☐ |
+| 23 |  | Tell the maintainer which two accounts you made | They [delete them](runbook.md#delete-an-account) | ☐ | ☐ |
 
 ## Reporting a problem
 

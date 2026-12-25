@@ -37,7 +37,7 @@ The site doesn't do these today:
 
 - **Editing** a post, copying it with a button, exporting or publishing it.
 - **Free tokens** to try it, other amounts of tokens, or subscriptions.
-- **Refunds.** They're made in Stripe, and don't take tokens back.
+- **Refunds** on the site. They're made in Stripe, and a full one takes the tokens back (FR-14).
 - **Admin pages.**
 - **Choosing** the length, language, style or AI model.
 - **Deleting an account** and its posts.
@@ -46,7 +46,7 @@ The site doesn't do these today:
 
 - **IDs** are `BR` for business, `FR` for functional and `NFR` for non-functional. An ID never changes and is never used again. For a
   requirement that's dropped, keep the row and say so.
-- **Tested by:** there are no automated tests yet. "UAT" is a step in the [UAT script](uat-script.md), which hasn't been done yet.
+- **Tested by:** "Tests" are the automated ones in [`tests/`](../tests). "UAT" is a step in the [UAT script](uat-script.md), which hasn't been done yet.
 - **Gap** points to the problem in the [maintenance plan](maintenance-plan.md#6-fix-the-functionality-issues) (`F-..`), where the site
   doesn't meet the requirement.
 - **A pull request that changes what the site does** changes this page too.
@@ -80,6 +80,7 @@ The site doesn't do these today:
 | FR-11 | A writer without tokens who opens New post is sent to the page to buy them | BR-04 | UAT 3 | |
 | FR-12 | A writer can buy 10 tokens with a card on Stripe's page, and is told that it worked | BR-03 | UAT 5, 6 | F-09 |
 | FR-13 | A writer who changes their mind on Stripe's page can go back | BR-03 | UAT 4 | F-09 |
+| FR-14 | When a purchase is refunded in full, its 10 tokens are taken back, but never below 0 | BR-03, BR-04 | Tests, UAT 21 | |
 
 ### Generating
 
@@ -87,8 +88,8 @@ The site doesn't do these today:
 |---|---|---|---|---|
 | FR-20 | A topic and keywords, each of 1 to 80 characters, give a post in Markdown, a title and a description | BR-01 | UAT 7, 8 | |
 | FR-21 | The page shows that it's working, and opens the post when it's done | BR-01 | UAT 7, 8 | |
-| FR-22 | A post costs one token | BR-03, BR-04 | UAT 9 | |
-| FR-23 | If a post can't be made, the writer is told why, keeps the token and what they typed | BR-03, BR-07 | None | F-02, F-03 |
+| FR-22 | A post costs one token | BR-03, BR-04 | Tests, UAT 9 | |
+| FR-23 | If a post can't be made, the writer is told why, keeps the token and what they typed | BR-03, BR-07 | Tests, for the token only | F-03 |
 | FR-24 | A post that the AI has written isn't lost when a later step fails | BR-01 | None | F-10 |
 
 ### Posts
@@ -135,7 +136,7 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 
 | ID | Requirement | For | How | Gap |
 |---|---|---|---|---|
-| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | None | No tests or CI ([tasks 2](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) and [3](maintenance-plan.md#3-add-ci)) |
+| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | None | No CI ([task 3](maintenance-plan.md#3-add-ci)) |
 | NFR-41 | A release is checked first against real services, and by a person | BR-06 | [Releasing](runbook.md#releasing) | |
 | NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 4](maintenance-plan.md#4-update-the-packages) |
 | NFR-43 | Everything that differs between environments is a setting, not code | BR-06 | [Settings](runbook.md#settings) | F-07 |
@@ -146,15 +147,15 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 |---|---|---|
 | BR-01 | FR-20, FR-21, FR-24, FR-30 to FR-32 | |
 | BR-02 | FR-01, FR-02 | |
-| BR-03 | FR-10, FR-12, FR-13, FR-22, FR-23 | NFR-03 |
-| BR-04 | FR-11, FR-22 | NFR-02 to NFR-05 |
+| BR-03 | FR-10, FR-12 to FR-14, FR-22, FR-23 | NFR-03 |
+| BR-04 | FR-11, FR-14, FR-22 | NFR-02 to NFR-05 |
 | BR-05 | FR-33 | NFR-01, NFR-04, NFR-06 to NFR-09, NFR-42 |
 | BR-06 | | NFR-09, NFR-40 to NFR-43 |
 | BR-07 | FR-23 | NFR-20 to NFR-25 |
 
 ## Gaps
 
-Nothing has an automated test. FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
+Only the token balance (FR-14, FR-22, part of FR-23, NFR-02 and NFR-03) has automated tests. FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
 
 What the site does wrong is in the Gap columns above, and the order to fix it in the [maintenance plan](maintenance-plan.md#next-steps).
 Update this page as each one closes.
