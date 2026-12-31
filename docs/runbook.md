@@ -37,7 +37,7 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 
 | Setting | What it is | Needed |
 |---|---|---|
-| `MONGODB_URI` | the database, with its password | yes, also to build |
+| `MONGODB_URI` | the database, with its password. The server must be MongoDB 4.4 or newer | yes, also to build |
 | `AUTH0_SECRET` | encrypts the sessions; anyone who has it can sign in as anyone. At least 32 characters | yes |
 | `AUTH0_BASE_URL` | the site's address | yes |
 | `AUTH0_ISSUER_BASE_URL` | the Auth0 tenant's address | yes |
