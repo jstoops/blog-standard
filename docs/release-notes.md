@@ -31,7 +31,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Changed
 
-- Next.js 15.5 and React 19, in place of Next.js 13 and React 18
+- Next.js 15.5 and React 19, in place of Next.js 13 and React 18 ([#9](https://github.com/jstoops/blog-standard/pull/9))
 
 ## First version
 
