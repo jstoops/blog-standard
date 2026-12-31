@@ -1,21 +1,22 @@
 import '../styles/globals.css';
 import { UserProvider } from '@auth0/nextjs-auth0/client';
-import { DM_Sans, DM_Serif_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import { PostsProvider } from '../context/postsContext';
 config.autoAddCss = false;
 
-const dmSans = DM_Sans({
-  weight: ['400', '500', '700'],
-  subsets: ['latin'],
+const dmSans = localFont({
+  src: '../fonts/DMSans.woff2',
+  weight: '100 1000',
   variable: '--font-dm-sans',
 });
 
-const dmSerifDisplay = DM_Serif_Display({
-  weight: ['400'],
-  subsets: ['latin'],
+const dmSerifDisplay = localFont({
+  src: '../fonts/DMSerifDisplay-Regular.woff2',
+  weight: '400',
   variable: '--font-dm-serif',
+  adjustFontFallback: 'Times New Roman',
 });
 
 function MyApp({ Component, pageProps }) {
