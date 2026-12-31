@@ -43,6 +43,7 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 | `AUTH0_ISSUER_BASE_URL` | the Auth0 tenant's address | yes |
 | `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | the Auth0 application | yes |
 | `OPENAI_API_KEY` | pays for the posts | yes |
+| `OPENAI_BASE_URL` | another address in place of OpenAI's. Only for the browser test: **never set it at the host** | no |
 | `STRIPE_SECRET_KEY` | Stripe, for the server | yes |
 | `STRIPE_PRODUCT_PRICE_ID` | the price of 10 tokens. Missing from the sample (F-07) | yes |
 | `STRIPE_WEBHOOK_SECRET` | proves that a webhook is from Stripe; each endpoint has its own | yes |
@@ -55,7 +56,7 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 
 **Before:**
 
-1. Lint, tests and build pass, and CI once there is one.
+1. CI passes on the commit.
 2. **The same commit is on the QA site, and the [UAT script](uat-script.md) is approved for it.** It's the only test of Auth0, Stripe,
    OpenAI and the real database.
 3. The [security review](security-review.md) is done, and nothing critical or high is open.

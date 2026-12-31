@@ -86,8 +86,8 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-20 | A topic and keywords, each of 1 to 80 characters, give a post in Markdown, a title and a description | BR-01 | UAT 7, 8 | |
-| FR-21 | The page shows that it's working, and opens the post when it's done | BR-01 | UAT 7, 8 | |
+| FR-20 | A topic and keywords, each of 1 to 80 characters, give a post in Markdown, a title and a description | BR-01 | Tests, UAT 7, 8 | |
+| FR-21 | The page shows that it's working, and opens the post when it's done | BR-01 | Tests, UAT 7, 8 | |
 | FR-22 | A post costs one token | BR-03, BR-04 | Tests, UAT 9 | |
 | FR-23 | If a post can't be made, the writer is told why, keeps the token and what they typed | BR-03, BR-07 | Tests, for the token only | F-03 |
 | FR-24 | A post that the AI has written isn't lost when a later step fails | BR-01 | None | F-10 |
@@ -96,9 +96,9 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-30 | A post's page shows its title, description, keywords and text | BR-01 | UAT 8, 10 | F-06 |
+| FR-30 | A post's page shows its title, description, keywords and text | BR-01 | Tests, UAT 8, 10 | F-06 |
 | FR-31 | The sidebar lists the writer's posts, newest first, and loads more on request | BR-01 | UAT 12, 13 | F-04, F-05 |
-| FR-32 | A writer can delete a post, after confirming | BR-01 | UAT 14 | F-02 |
+| FR-32 | A writer can delete a post, after confirming | BR-01 | Tests, UAT 14 | F-02 |
 | FR-33 | Writers only see and delete their own posts | BR-05 | UAT 16 | |
 
 ## Non-functional requirements
@@ -136,7 +136,7 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 
 | ID | Requirement | For | How | Gap |
 |---|---|---|---|---|
-| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | None | No CI ([task 3](maintenance-plan.md#3-add-ci)) |
+| NFR-40 | A change can only be merged when lint, tests and build pass | BR-06 | CI | The ruleset that requires it ([task 3](maintenance-plan.md#3-add-ci)) |
 | NFR-41 | A release is checked first against real services, and by a person | BR-06 | [Releasing](runbook.md#releasing) | |
 | NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 4](maintenance-plan.md#4-update-the-packages) |
 | NFR-43 | Everything that differs between environments is a setting, not code | BR-06 | [Settings](runbook.md#settings) | F-07 |
@@ -155,7 +155,8 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 
 ## Gaps
 
-Only the token balance (FR-14, FR-22, part of FR-23, NFR-02 and NFR-03) has automated tests. FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
+Automated tests cover the token balance (FR-14, FR-22, part of FR-23, NFR-02 and NFR-03), and generating, opening and deleting a post when nothing
+goes wrong (FR-20, FR-21, FR-30 and FR-32). FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
 
 What the site does wrong is in the Gap columns above, and the order to fix it in the [maintenance plan](maintenance-plan.md#next-steps).
 Update this page as each one closes.

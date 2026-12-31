@@ -38,6 +38,8 @@ export default withApiAuthRequired(async function handler(req, res) {
 
     const config = new Configuration({
       apiKey: process.env.OPENAI_API_KEY,
+      // Only set for the browser test. Without it, OpenAI's own address is used.
+      basePath: process.env.OPENAI_BASE_URL,
     });
 
     const openai = new OpenAIApi(config);
