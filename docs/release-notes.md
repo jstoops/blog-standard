@@ -13,7 +13,7 @@ commit, and start a new "Unreleased" above it.
 
 - In Stripe, set the webhook's events to `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded` ([runbook](runbook.md#set-up-stripes-webhook)).
   `payment_intent.succeeded` no longer adds tokens ([#5](https://github.com/jstoops/blog-standard/pull/5))
-- Check that the host runs Node.js 22.24 or a newer 22, and that the database's server is MongoDB 4.4 or newer.
+- Check that the host runs Node.js 22.24 or a newer 22, and that the database's server is MongoDB 4.4 or newer ([#10](https://github.com/jstoops/blog-standard/pull/10))
 
 ### Added
 
@@ -32,7 +32,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Changed
 
-- `mongodb` 8, in place of 4
+- `mongodb` 8, in place of 4 ([#10](https://github.com/jstoops/blog-standard/pull/10))
 - Next.js 15.5 and React 19, in place of Next.js 13 and React 18 ([#9](https://github.com/jstoops/blog-standard/pull/9))
 
 ## First version

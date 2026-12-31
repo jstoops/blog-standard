@@ -23,7 +23,7 @@ Give the new session access to both repositories, `blog-standard` and `security-
 | [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
 | [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | merged, [#5](https://github.com/jstoops/blog-standard/pull/5) |
 | [3. Add CI](maintenance-plan.md#3-add-ci) | merged, [#7](https://github.com/jstoops/blog-standard/pull/7). The ruleset is left |
-| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **started.** Next.js 15.5 and React 19: merged, [#9](https://github.com/jstoops/blog-standard/pull/9). `mongodb` 8: done, on the branch `claude/zealous-hopper-hp3jlt`. `@auth0/nextjs-auth0` is next |
+| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **started.** Next.js 15.5 and React 19: merged, [#9](https://github.com/jstoops/blog-standard/pull/9). `mongodb` 8: done, in a pull request: [#10](https://github.com/jstoops/blog-standard/pull/10). `@auth0/nextjs-auth0` is next |
 
 - Lint, the 45 tests, the build and the browser test pass.
 - **Not tried yet:** Auth0, Stripe's own page and events, and a real answer from OpenAI. They were replaced with stand-ins, and the
