@@ -171,7 +171,7 @@ was found in the code and still needs reproducing.
 ### 8. Clean up
 
 - Delete `pages/api/hello.js`, the example route.
-- Remove `console.log` from the pages and routes.
+- Remove the last `console.log` lines from the pages and routes. Those with a user's details or values from a request are gone.
 - `success.js` has a `handleClick` that nothing calls. `post/new.js` imports `faL` and Next.js's internal `redirect` without using them.
 - `className='resize=none ...'` on the New post form should be `resize-none`.
 - Rename the package: it's still `nextjs-openai-starter`.
