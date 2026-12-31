@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^2.2.1",
@@ -28,11 +29,15 @@
     "stripe": "^11.8.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "autoprefixer": "^10.4.13",
     "eslint": "8.33.0",
     "eslint-config-next": "13.1.6",
     "postcss": "^8.4.21",
     "tailwindcss": "^3.2.4",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

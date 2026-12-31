@@ -13,11 +13,11 @@ Checked 2026-12-24 on `50c861d`, with Node.js 22.
 
 | Check | Result |
 |---|---|
-| Automated tests | tokens and payments, since [task 2](#2-fix-tokens-and-payments-with-the-first-tests) |
+| Automated tests | tokens and payments, since [task 2](#2-fix-tokens-and-payments-with-the-first-tests), and one browser test, since [task 3](#3-add-ci) |
 | Lint (`npm run lint`) | clean |
 | Build (`npm run build`) | works. It doesn't need a database or the services, only `MONGODB_URI` set |
 | Packages (`npm audit`) | not clean: [task 4](#4-update-the-packages) |
-| CI | none |
+| CI | since [task 3](#3-add-ci) |
 | Main functions, by hand | tried in a throwaway copy with a local MongoDB and a stand-in for OpenAI. Auth0, Stripe's page and OpenAI itself weren't tried |
 
 **The most important problem that isn't about security:** when a post can't be made, the page waits for ever
@@ -48,7 +48,7 @@ In priority order.
 |---|---|---|
 | 1 | [Make saved posts open](#1-make-saved-posts-open) | done 2026-12-25 |
 | 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | done 2026-12-25 |
-| 3 | [Add CI](#3-add-ci) | to do |
+| 3 | [Add CI](#3-add-ci) | done 2026-12-31, except the maintainer's ruleset |
 | 4 | [Update the packages](#4-update-the-packages) | to do |
 | 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
 | 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 is fixed, and F-02 and F-03 are in task 5 |
@@ -64,7 +64,7 @@ sent the writer back to New post, also right after it was made and paid for.
 
 It was renamed to `[postId].js`. The old and new builds were compared on Linux, with a local MongoDB and a made-up session. In the old one no
 post opened. In the new one the newest and an older post opened, also from the sidebar, a post could be deleted, and another writer's post
-still didn't open. There's no automated test yet: the browser test in [task 3](#3-add-ci) must cover it.
+still didn't open. The browser test of [task 3](#3-add-ci) covers it now.
 
 ### 2. Fix tokens and payments, with the first tests
 
@@ -91,16 +91,23 @@ What needs tests, in all the tasks:
 |---|---|---|---|
 | 1 | Taking and adding tokens | Yes | 2 |
 | 1 | Who may see and delete a post | Nothing | 5 |
-| 2 | Generating, and every way it can fail | Only what it does to the balance | 5 |
+| 2 | Generating, and every way it can fail | What it does to the balance, and that it works in a browser | 5 |
 | 3 | The sidebar's list | Nothing | 6 |
 
 ### 3. Add CI
 
-- **CI** on every push, like the [prostore](https://github.com/jstoops/prostore) project's: lint, tests, build and `npm audit`, with MongoDB as a
-  service in GitHub Actions. `npm audit` fails until [task 4](#4-update-the-packages) is done: let it only report until then.
-- **One browser test:** sign in with a made-up session, generate a post with a stand-in for OpenAI, open it, delete it. It must run on Linux,
-  where F-01 would show.
-- **Then** add CodeQL, and a ruleset on `main` that requires them. The maintainer sets the ruleset.
+**Done 2026-12-31,** except the ruleset. Like the [prostore](https://github.com/jstoops/prostore) project's, on every push and pull request:
+
+| Check | What it does |
+|---|---|
+| Lint | `npm run lint` |
+| Tests | `npm test`, with a MongoDB service |
+| Build and browser test | `npm run build`, then `npm run test:e2e`: a signed-in writer generates a post, opens it, opens it again from the list, and deletes it. On Linux, with a stand-in for OpenAI. It fails if F-01 comes back |
+| Packages | `npm audit`. It only warns until [task 4](#4-update-the-packages) is done. Then make it fail, in `.github/workflows/ci.yml` |
+| Analyze (CodeQL) | Looks for security problems, on pull requests, `main` and weekly |
+
+**Still to do, by the maintainer:** a ruleset on `main` that requires Lint, Tests, Build and browser test, and both Analyze checks. Not Packages: a new
+finding there can appear without a change here.
 
 ### 4. Update the packages
 
@@ -113,14 +120,14 @@ The packages are from early 2023 or before. Do it in this order, one pull reques
 | `mongodb` | 4.13 → 8.0 | `ObjectId` checks and errors differ. Read the notes for each major version |
 | `sharp` | 0.32 → 0.35 | Next.js uses it to resize pictures |
 | `@auth0/nextjs-auth0` | 2.2 → 4.35 | Version 4 is a rewrite: routes move from `/api/auth/...` to `/auth/...`, a middleware is needed, and the addresses allowed in Auth0 change. Go to 3 first |
-| `openai` | 3.2 → 7.82 | Rewritten in version 4: `new OpenAI()` and `chat.completions.create`. Drops `axios` |
+| `openai` | 3.2 → 7.82 | Rewritten in version 4: `new OpenAI()` and `chat.completions.create`. Drops `axios`. It reads `OPENAI_BASE_URL` by itself |
 | `stripe` | 11 → 23 | The API version changes. Needs a test payment |
 | `tailwindcss`, `eslint`, Font Awesome | see `npm outdated` | Last |
 
 `micro-cors` and `@webdeveducation/next-verify-stripe` can go: a webhook needs no CORS, and Stripe's own `constructEvent` does the check.
 Nothing uses `numeral`.
 
-Set `engines` in `package.json` to a supported Node.js.
+`engines` in `package.json` says Node.js 22, for CI too. Move it to the newest version with long-term support.
 
 ### 5. Finish the security fixes
 
