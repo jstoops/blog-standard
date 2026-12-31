@@ -14,7 +14,6 @@ export default withApiAuthRequired(async function handler(req, res) {
     });
 
     const { postId } = req.body;
-    console.log('DELETE POST: ', postId);
 
     await db.collection('posts').deleteOne({
       userId: userProfile._id,

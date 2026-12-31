@@ -11,7 +11,6 @@ import { getAppProps } from '../../utils/getAppProps';
 import Markdown from 'react-markdown';
 
 export default function Post(props) {
-  console.log('PROPS: ', props);
   const router = useRouter();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { deletePost } = useContext(PostsContext);
