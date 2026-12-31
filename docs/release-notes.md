@@ -16,7 +16,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Added
 
-- CI on every push: lint, tests, build, a browser test, `npm audit` and CodeQL
+- CI on every push: lint, tests, build, a browser test, `npm audit` and CodeQL ([#7](https://github.com/jstoops/blog-standard/pull/7))
 - A full refund in Stripe takes the 10 tokens back ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - The first automated tests: `npm test`, with a local MongoDB ([#5](https://github.com/jstoops/blog-standard/pull/5))
 

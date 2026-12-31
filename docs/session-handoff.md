@@ -22,7 +22,7 @@ Give the new session access to both repositories, `blog-standard` and `security-
 |---|---|
 | [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
 | [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | merged, [#5](https://github.com/jstoops/blog-standard/pull/5) |
-| [3. Add CI](maintenance-plan.md#3-add-ci) | done, on the branch `claude/zealous-hopper-hp3jlt`. The ruleset is left |
+| [3. Add CI](maintenance-plan.md#3-add-ci) | done, in a pull request: [#7](https://github.com/jstoops/blog-standard/pull/7). The ruleset is left |
 | [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **next,** not started |
 
 - Lint, the 43 tests, the build and the browser test pass.
