@@ -29,6 +29,10 @@ commit, and start a new "Unreleased" above it.
 - A webhook with a wrong signature is refused with 400 ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - Saved posts can be opened on Linux, also right after they're generated ([#4](https://github.com/jstoops/blog-standard/pull/4))
 
+### Changed
+
+- Next.js 15.5 and React 19, in place of Next.js 13 and React 18 ([#9](https://github.com/jstoops/blog-standard/pull/9))
+
 ## First version
 
 Built 2025-03-05 to 2025-03-26, before changes went through pull requests. The last commit is `50c861d`.
