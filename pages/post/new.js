@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { getAppProps } from '../../utils/getAppProps';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBrain, faL } from '@fortawesome/free-solid-svg-icons';
-import { redirect } from 'next/dist/server/api-utils';
 
 export default function NewPost(props) {
   const router = useRouter();

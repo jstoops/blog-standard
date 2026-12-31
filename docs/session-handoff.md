@@ -23,7 +23,7 @@ Give the new session access to both repositories, `blog-standard` and `security-
 | [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
 | [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | merged, [#5](https://github.com/jstoops/blog-standard/pull/5) |
 | [3. Add CI](maintenance-plan.md#3-add-ci) | merged, [#7](https://github.com/jstoops/blog-standard/pull/7). The ruleset is left |
-| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **next,** not started |
+| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **started.** Next.js 15.5 and React 19: done, on the branch `claude/zealous-hopper-hp3jlt`. `mongodb` is next |
 
 - Lint, the 45 tests, the build and the browser test pass.
 - **Not tried yet:** Auth0, Stripe's own page and events, and a real answer from OpenAI. They were replaced with stand-ins, and the
@@ -32,7 +32,7 @@ Give the new session access to both repositories, `blog-standard` and `security-
 
 ## What to do next
 
-1. **[Packages](maintenance-plan.md#4-update-the-packages),** one pull request each: Next.js to 15.5 first. No decision blocks it.
+1. **[Packages](maintenance-plan.md#4-update-the-packages),** one pull request each, in the plan's order: `mongodb` is next. No decision blocks it.
 2. **Then the rest of the plan,** in its order.
 
 **Only the maintainer can do these:**
@@ -100,6 +100,8 @@ npm start                         # the built site
 - **Only change a balance in `lib/tokens.js`,** in one update. Reading it first and writing it later lets two requests use the same token.
 - **`findOneAndUpdate` gives `{ value }` in this version of `mongodb`,** and the record itself from version 6. `takeToken` depends on it, and its
   tests show it.
+- **Compare the old and new site** after a package update: build both, and look at the same pages with the same data. The automated tests don't see
+  how a page looks.
 - **Never log a value from a request,** or a user's details. CodeQL reports the first, and `tests/logs.test.js` checks two of the routes.
 - **Renaming a file only in its letter case** needs `git mv` on Windows and macOS.
 - **`new ObjectId(undefined)` makes a new random id.** It doesn't fail, so a missing id looks like "not found".

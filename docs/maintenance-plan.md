@@ -49,7 +49,7 @@ In priority order.
 | 1 | [Make saved posts open](#1-make-saved-posts-open) | done 2026-12-25 |
 | 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | done 2026-12-25 |
 | 3 | [Add CI](#3-add-ci) | done 2026-12-31, except the maintainer's ruleset |
-| 4 | [Update the packages](#4-update-the-packages) | to do |
+| 4 | [Update the packages](#4-update-the-packages) | started 2026-12-31: Next.js 15.5 and React 19 done |
 | 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
 | 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 is fixed, and F-02 and F-03 are in task 5 |
 | 7 | [Do the UAT script once](#7-do-the-uat-script-once) | to do; required before production |
@@ -115,14 +115,13 @@ The packages are from early 2023 or before. Do it in this order, one pull reques
 
 | Package | Now → latest | Note |
 |---|---|---|
-| `next`, `eslint-config-next`, `@next/font` | 13.1 → 16.5 | **First.** Go to the newest 15.5 first. `@next/font` becomes `next/font`, part of Next.js. `images.domains` becomes `remotePatterns` |
-| `react`, `react-dom` | 18.2 → 19.3 | With Next.js |
+| `next`, `eslint-config-next`, `react`, `react-dom` | 13.1 → 15.5, 18.2 → 19.3 | **Done 2026-12-31.** `@next/font` and `sharp` are gone, as Next.js has its own. Font Awesome's React package went to 0.2.6, which React 19 needs, and `eslint` to 8.57 |
 | `mongodb` | 4.13 → 8.0 | `ObjectId` checks and errors differ. Read the notes for each major version |
-| `sharp` | 0.32 → 0.35 | Next.js uses it to resize pictures |
 | `@auth0/nextjs-auth0` | 2.2 → 4.35 | Version 4 is a rewrite: routes move from `/api/auth/...` to `/auth/...`, a middleware is needed, and the addresses allowed in Auth0 change. Go to 3 first |
 | `openai` | 3.2 → 7.82 | Rewritten in version 4: `new OpenAI()` and `chat.completions.create`. Drops `axios`. It reads `OPENAI_BASE_URL` by itself |
 | `stripe` | 11 → 23 | The API version changes. Needs a test payment |
-| `tailwindcss`, `eslint`, Font Awesome | see `npm outdated` | Last |
+| `next`, `eslint-config-next` | 15.5 → 16.5 | After Auth0, whose version must allow it. `next lint` is gone in 16: run ESLint itself, with its new kind of settings file, in the same pull request |
+| `tailwindcss`, Font Awesome | see `npm outdated` | Last |
 
 `micro-cors` and `@webdeveducation/next-verify-stripe` can go: a webhook needs no CORS, and Stripe's own `constructEvent` does the check.
 Nothing uses `numeral`.
