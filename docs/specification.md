@@ -69,8 +69,8 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-01 | Anyone can sign up, sign in and sign out through Auth0 | BR-02 | UAT 2, 17 | |
-| FR-02 | Every page but the home page asks a visitor to sign in, and then opens the page they wanted | BR-02 | UAT 2 | |
+| FR-01 | Anyone can sign up, sign in and sign out through Auth0 | BR-02 | Tests, UAT 2, 17 | |
+| FR-02 | Every page but the home page asks a visitor to sign in, and then opens the page they wanted | BR-02 | Tests, UAT 2 | |
 
 ### Tokens
 
@@ -156,7 +156,7 @@ What the site **must** do. Whether each is met isn't stated here, whichever it i
 ## Gaps
 
 Automated tests cover the token balance (FR-14, FR-22, part of FR-23, NFR-02 and NFR-03), and generating, opening and deleting a post when nothing
-goes wrong (FR-20, FR-21, FR-30 and FR-32). FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
+goes wrong (FR-20, FR-21, FR-30 and FR-32). Signing in and out (FR-01 and FR-02) is tested with a stand-in for Auth0. FR-23, FR-24, NFR-20, NFR-21, NFR-24 and NFR-25 aren't in the UAT script either.
 
 What the site does wrong is in the Gap columns above, and the order to fix it in the [maintenance plan](maintenance-plan.md#next-steps).
 Update this page as each one closes.

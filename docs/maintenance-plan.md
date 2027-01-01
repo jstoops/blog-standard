@@ -13,7 +13,7 @@ Checked 2026-12-24 on `50c861d`, with Node.js 22.
 
 | Check | Result |
 |---|---|
-| Automated tests | tokens and payments, since [task 2](#2-fix-tokens-and-payments-with-the-first-tests), and one browser test, since [task 3](#3-add-ci) |
+| Automated tests | tokens and payments, since [task 2](#2-fix-tokens-and-payments-with-the-first-tests), and browser tests, since [task 3](#3-add-ci) |
 | Lint (`npm run lint`) | clean |
 | Build (`npm run build`) | works. It doesn't need a database or the services, only `MONGODB_URI` set |
 | Packages (`npm audit`) | not clean: [task 4](#4-update-the-packages) |
@@ -49,7 +49,7 @@ In priority order.
 | 1 | [Make saved posts open](#1-make-saved-posts-open) | done 2026-12-25 |
 | 2 | [Fix tokens and payments, with the first tests](#2-fix-tokens-and-payments-with-the-first-tests) | done 2026-12-25 |
 | 3 | [Add CI](#3-add-ci) | done 2026-12-31, except the maintainer's ruleset |
-| 4 | [Update the packages](#4-update-the-packages) | started 2026-12-31: Next.js 15.5, React 19 and `mongodb` 8 done |
+| 4 | [Update the packages](#4-update-the-packages) | started 2026-12-31: Next.js 15.5, React 19, `mongodb` 8 and Auth0 3 done |
 | 5 | [Finish the security fixes](#5-finish-the-security-fixes) | code reviewed 2026-12-24; fixes and tests to do |
 | 6 | [Fix the functionality issues](#6-fix-the-functionality-issues) | to do; F-01 is fixed, and F-02 and F-03 are in task 5 |
 | 7 | [Do the UAT script once](#7-do-the-uat-script-once) | to do; required before production |
@@ -102,7 +102,7 @@ What needs tests, in all the tasks:
 |---|---|
 | Lint | `npm run lint` |
 | Tests | `npm test`, with a MongoDB service |
-| Build and browser test | `npm run build`, then `npm run test:e2e`: a signed-in writer generates a post, opens it, opens it again from the list, and deletes it. On Linux, with a stand-in for OpenAI. It fails if F-01 comes back |
+| Build and browser test | `npm run build`, then `npm run test:e2e`: a signed-in writer generates a post, opens it, opens it again from the list, and deletes it. Another signs in, comes back to the page they wanted, and signs out. On Linux, with stand-ins for OpenAI and Auth0. It fails if F-01 comes back |
 | Packages | `npm audit`. It only warns until [task 4](#4-update-the-packages) is done. Then make it fail, in `.github/workflows/ci.yml` |
 | Analyze (CodeQL) | Looks for security problems, on pull requests, `main` and weekly |
 
@@ -117,7 +117,7 @@ The packages are from early 2023 or before. Do it in this order, one pull reques
 |---|---|---|
 | `next`, `eslint-config-next`, `react`, `react-dom` | 13.1 → 15.5, 18.2 → 19.3 | **Done 2026-12-31.** `@next/font` and `sharp` are gone, as Next.js has its own. Font Awesome's React package went to 0.2.6, which React 19 needs, and `eslint` to 8.57 |
 | `mongodb` | 4.13 → 8.0 | **Done 2026-12-31.** It needs Node.js 22.24 and a MongoDB server of version 4.4 or newer. `findOneAndUpdate` now gives the record itself. An id of 12 characters or a number is now refused like other invalid ids: see F-02 and F-06 |
-| `@auth0/nextjs-auth0` | 2.2 → 4.35 | Version 4 is a rewrite: routes move from `/api/auth/...` to `/auth/...`, a middleware is needed, and the addresses allowed in Auth0 change. Go to 3 first |
+| `@auth0/nextjs-auth0` | 2.2 → 4.35 | **Version 3.8 done 2027-01-01.** Version 4 is a rewrite: routes move from `/api/auth/...` to `/auth/...`, a middleware is needed, and the addresses allowed in Auth0 change. The sign-in browser test must pass with it |
 | `openai` | 3.2 → 7.82 | Rewritten in version 4: `new OpenAI()` and `chat.completions.create`. Drops `axios`. It reads `OPENAI_BASE_URL` by itself |
 | `stripe` | 11 → 23 | The API version changes. Needs a test payment |
 | `next`, `eslint-config-next` | 15.5 → 16.5 | After Auth0, whose version must allow it. `next lint` is gone in 16: run ESLint itself, with its new kind of settings file, in the same pull request |
