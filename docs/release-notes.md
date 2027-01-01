@@ -27,6 +27,7 @@ commit, and start a new "Unreleased" above it.
 - Each payment for tokens counts exactly once, and other payments don't count ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - Generating without tokens, or with a topic that's empty or too long, gets an answer. So does anything but POST to the webhook ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - The server's log no longer gets profiles, posts or values from requests ([#8](https://github.com/jstoops/blog-standard/pull/8))
+- Building the site no longer depends on Google's fonts, which made it fail at random ([#11](https://github.com/jstoops/blog-standard/pull/11))
 - A webhook with a wrong signature is refused with 400 ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - Saved posts can be opened on Linux, also right after they're generated ([#4](https://github.com/jstoops/blog-standard/pull/4))
 
