@@ -33,6 +33,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Changed
 
+- `@auth0/nextjs-auth0` 3, in place of 2 ([#12](https://github.com/jstoops/blog-standard/pull/12))
 - `mongodb` 8, in place of 4 ([#10](https://github.com/jstoops/blog-standard/pull/10))
 - Next.js 15.5 and React 19, in place of Next.js 13 and React 18 ([#9](https://github.com/jstoops/blog-standard/pull/9))
 
