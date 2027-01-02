@@ -1,4 +1,4 @@
-import { getSession, withPageAuthRequired } from '@auth0/nextjs-auth0';
+import { auth0 } from '../../lib/auth0';
 import { faHashtag } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ObjectId } from 'mongodb';
@@ -97,10 +97,10 @@ Post.getLayout = function getLayout(page, pageProps) {
   return <AppLayout {...pageProps}>{page}</AppLayout>;
 };
 
-export const getServerSideProps = withPageAuthRequired({
+export const getServerSideProps = auth0.withPageAuthRequired({
   async getServerSideProps(ctx) {
     const props = await getAppProps(ctx);
-    const userSession = await getSession(ctx.req, ctx.res);
+    const userSession = await auth0.getSession(ctx.req);
     const client = await clientPromise;
     const db = client.db('blogstandard');
     const user = await db.collection('users').findOne({

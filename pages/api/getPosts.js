@@ -1,11 +1,11 @@
-import { getSession, withApiAuthRequired } from '@auth0/nextjs-auth0';
+import { auth0 } from '../../lib/auth0';
 import clientPromise from '../../lib/mongodb';
 
-export default withApiAuthRequired(async function handler(req, res) {
+export default auth0.withApiAuthRequired(async function handler(req, res) {
   try {
     const {
       user: { sub },
-    } = await getSession(req, res);
+    } = await auth0.getSession(req);
     const client = await clientPromise;
     const db = client.db('blogstandard');
     const userProfile = await db.collection('users').findOne({

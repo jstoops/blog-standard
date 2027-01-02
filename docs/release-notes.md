@@ -11,6 +11,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Before deploying
 
+- Add the new callback address in Auth0, and two settings with new names: [move a site to Auth0 version 4](runbook.md#move-a-site-to-auth0-version-4) ([#13](https://github.com/jstoops/blog-standard/pull/13))
 - In Stripe, set the webhook's events to `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded` ([runbook](runbook.md#set-up-stripes-webhook)).
   `payment_intent.succeeded` no longer adds tokens ([#5](https://github.com/jstoops/blog-standard/pull/5))
 - Check that the host runs Node.js 22.24 or a newer 22, and that the database's server is MongoDB 4.4 or newer ([#10](https://github.com/jstoops/blog-standard/pull/10))
@@ -33,7 +34,7 @@ commit, and start a new "Unreleased" above it.
 
 ### Changed
 
-- `@auth0/nextjs-auth0` 3, in place of 2 ([#12](https://github.com/jstoops/blog-standard/pull/12))
+- `@auth0/nextjs-auth0` 4, in place of 2. Signing in is now under `/auth/`, no longer `/api/auth/` ([#13](https://github.com/jstoops/blog-standard/pull/13), [#12](https://github.com/jstoops/blog-standard/pull/12))
 - `mongodb` 8, in place of 4 ([#10](https://github.com/jstoops/blog-standard/pull/10))
 - Next.js 15.5 and React 19, in place of Next.js 13 and React 18 ([#9](https://github.com/jstoops/blog-standard/pull/9))
 

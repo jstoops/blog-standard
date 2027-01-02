@@ -1,6 +1,6 @@
 # Session handoff
 
-Where the work on Blog Standard stopped, what to do next, and practical notes for picking it up in a new session. Last updated 2027-01-01.
+Where the work on Blog Standard stopped, what to do next, and practical notes for picking it up in a new session. Last updated 2027-01-02.
 
 The details of each task are in the [maintenance plan](maintenance-plan.md). Releasing, tasks and common problems are in the
 [runbook](runbook.md).
@@ -22,17 +22,17 @@ Give the new session access to both repositories, `blog-standard` and `security-
 |---|---|
 | [1. Make saved posts open](maintenance-plan.md#1-make-saved-posts-open) | merged, [#4](https://github.com/jstoops/blog-standard/pull/4) |
 | [2. Tokens and payments, with the first tests](maintenance-plan.md#2-fix-tokens-and-payments-with-the-first-tests) | merged, [#5](https://github.com/jstoops/blog-standard/pull/5) |
-| [3. Add CI](maintenance-plan.md#3-add-ci) | merged, [#7](https://github.com/jstoops/blog-standard/pull/7). The ruleset is left |
-| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **started.** Next.js 15.5 and React 19: merged, [#9](https://github.com/jstoops/blog-standard/pull/9). `mongodb` 8: merged, [#10](https://github.com/jstoops/blog-standard/pull/10). Fonts in the repository, so that builds don't fail at random: merged, [#11](https://github.com/jstoops/blog-standard/pull/11). `@auth0/nextjs-auth0` 3: done, in a pull request: [#12](https://github.com/jstoops/blog-standard/pull/12). Its version 4 is next |
+| [3. Add CI](maintenance-plan.md#3-add-ci) | merged, [#7](https://github.com/jstoops/blog-standard/pull/7). The ruleset on `main` requires its checks |
+| [4. Update the packages](maintenance-plan.md#4-update-the-packages) | **started.** Next.js 15.5 and React 19: merged, [#9](https://github.com/jstoops/blog-standard/pull/9). `mongodb` 8: merged, [#10](https://github.com/jstoops/blog-standard/pull/10). Fonts in the repository, so that builds don't fail at random: merged, [#11](https://github.com/jstoops/blog-standard/pull/11). `@auth0/nextjs-auth0` 3: merged, [#12](https://github.com/jstoops/blog-standard/pull/12). Version 4: done, in a pull request: [#13](https://github.com/jstoops/blog-standard/pull/13). `openai` is next |
 
-- Lint, the 45 tests, the build and the 2 browser tests pass.
+- Lint, the 45 tests, the build and the 4 browser tests pass.
 - **Not tried yet:** Auth0, Stripe's own page and events, and a real answer from OpenAI. They were replaced with stand-ins, and the
   [UAT script](uat-script.md) has never been done.
 - The site is in development and was never released, so there is no user or payment data to protect.
 
 ## What to do next
 
-1. **[Packages](maintenance-plan.md#4-update-the-packages),** one pull request each, in the plan's order: `@auth0/nextjs-auth0` 4 is next. The maintainer must then change the addresses allowed in Auth0. No decision blocks it.
+1. **[Packages](maintenance-plan.md#4-update-the-packages),** one pull request each, in the plan's order: `openai` is next. No decision blocks it.
 2. **Then the rest of the plan,** in its order.
 
 **Only the maintainer can do these:**
@@ -40,10 +40,10 @@ Give the new session access to both repositories, `blog-standard` and `security-
 - The "Do now" list at the top of the private findings.
 - Set the findings that task 2 fixed to "Merged" in the private repository, with #5. The session that fixed them could only read it. A session
   that may write to it can do this first.
+- [Move each site, and `.env.local`, to Auth0 version 4](runbook.md#move-a-site-to-auth0-version-4): a new callback address and two settings.
 - Set the new [webhook events](runbook.md#set-up-stripes-webhook) in Stripe, before the version with task 2 is used.
 - Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer). 1 and 2, where the site is hosted and what it's for, affect the most.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): the host, Auth0, OpenAI, Stripe, MongoDB and GitHub.
-- A ruleset on `main` that requires CI: [which checks](maintenance-plan.md#3-add-ci).
 
 ## Workflow
 
@@ -75,7 +75,7 @@ npm start                         # the built site
 
 - **Auth0, Stripe and OpenAI may be blocked,** and no hosted database can be reached. Never ask for its address in the chat.
 - **To run the real site,** use a **throwaway copy** with a local MongoDB (see below), and:
-  - a made-up session: `generateSessionCookie` from `@auth0/nextjs-auth0/testing`, with the same `AUTH0_SECRET`, sent as the cookie `appSession`
+  - a made-up session: `generateSessionCookie` from `@auth0/nextjs-auth0/testing`, with the same `AUTH0_SECRET`, sent as the cookie `__session`
   - a small local server in place of OpenAI: `tests/e2e/fake-openai.mjs`, with `OPENAI_BASE_URL` set to it
   - a stand-in for Auth0, to really sign in: `tests/e2e/fake-auth0.mjs`, set up as in `playwright.config.mjs`
   - signed webhooks: `stripe.webhooks.generateTestHeaderString`

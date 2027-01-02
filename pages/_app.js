@@ -1,5 +1,4 @@
 import '../styles/globals.css';
-import { UserProvider } from '@auth0/nextjs-auth0/client';
 import localFont from 'next/font/local';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -22,15 +21,13 @@ const dmSerifDisplay = localFont({
 function MyApp({ Component, pageProps }) {
   const getLayout = Component.getLayout || ((page) => page);
   return (
-    <UserProvider>
-      <PostsProvider>
-        <main
-          className={`${dmSans.variable} ${dmSerifDisplay.variable} font-body`}
-        >
-          {getLayout(<Component {...pageProps} />, pageProps)}
-        </main>
-      </PostsProvider>
-    </UserProvider>
+    <PostsProvider>
+      <main
+        className={`${dmSans.variable} ${dmSerifDisplay.variable} font-body`}
+      >
+        {getLayout(<Component {...pageProps} />, pageProps)}
+      </main>
+    </PostsProvider>
   );
 }
 

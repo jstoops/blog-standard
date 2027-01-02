@@ -6,9 +6,11 @@ const { chat } = vi.hoisted(() => ({ chat: vi.fn() }));
 vi.mock('../lib/mongodb', async () => ({
   default: (await import('./helpers')).fakeClientPromise,
 }));
-vi.mock('@auth0/nextjs-auth0', () => ({
-  getSession: async () => ({ user: { sub: 'auth0|writer' } }),
-  withApiAuthRequired: (handler) => handler,
+vi.mock('../lib/auth0', () => ({
+  auth0: {
+    getSession: async () => ({ user: { sub: 'auth0|writer' } }),
+    withApiAuthRequired: (handler) => handler,
+  },
 }));
 vi.mock('openai', () => ({
   Configuration: class {},

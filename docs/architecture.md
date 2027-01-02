@@ -69,7 +69,7 @@ flowchart TB
   subgraph next["Next.js app, Pages Router"]
     ssr["getServerSideProps: session, balance, newest posts"]
     api["API routes: generatePost, getPosts, deletePost, addTokens"]
-    auth["api/auth: Auth0's routes"]
+    auth["middleware.js: Auth0's routes under /auth, and sessions"]
     hook["api/webhooks/stripe"]
     tokens["lib/tokens.js: every change to a balance"]
     mongo["lib/mongodb.js"]
@@ -96,11 +96,13 @@ flowchart TB
 | What every signed-in page loads | [`utils/getAppProps.js`](../utils/getAppProps.js) |
 | Layout with the sidebar | [`components/AppLayout/`](../components/AppLayout) |
 | List of posts in the browser | [`context/postsContext.js`](../context/postsContext.js) |
+| Signing in, and keeping sessions alive | [`middleware.js`](../middleware.js), with its settings in [`lib/auth0.js`](../lib/auth0.js) |
 | Every change to a balance | [`lib/tokens.js`](../lib/tokens.js) |
 | Database connection | [`lib/mongodb.js`](../lib/mongodb.js) |
 
-Pages are protected with Auth0's `withPageAuthRequired`, and the routes for posts with `withApiAuthRequired`. Every query for a post
-also asks for the user's own id, so a writer only gets their own posts.
+Pages are protected with Auth0's `withPageAuthRequired`, and the routes for posts with `withApiAuthRequired`. The middleware itself
+protects nothing. A session ends after 7 days, or after one day without a visit. Every query for a post also asks for the user's own id,
+so a writer only gets their own posts.
 
 ### The data
 
@@ -231,3 +233,4 @@ it isn't guessed here.
 | DD-13 | 2026-12-25 | Tests run with Vitest, and use a real local MongoDB | What matters most, requests at the same moment, can't be seen with a stand-in for the database | The tests need a MongoDB on the same computer | In use |
 | DD-14 | 2026-12-31 | The browser test runs the built site against a small server in place of OpenAI, set with `OPENAI_BASE_URL` | The test costs nothing, always gets the same answer, and tests the same build that is released | One more setting, which must not be set at the host. Newer versions of the `openai` package use the same name | In use |
 | DD-15 | 2026-12-31 | The fonts are in the repository, in [`fonts/`](../fonts), and not downloaded from Google by each build | A build failed at random when Google's answer wasn't what Next.js expected | Builds don't need Google. A new version of a font is made by hand | In use |
+| DD-16 | 2027-01-02 | Of the routes that Auth0's package adds, only signing in, signing out, the callback and the profile are on | The package also adds ways to sign in with a code or a passkey, to get tokens, and to reach other Auth0 services. The site uses none of them | To use another one, add it to the list in [`middleware.js`](../middleware.js) | In use |

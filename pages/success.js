@@ -1,4 +1,4 @@
-import { withPageAuthRequired } from '@auth0/nextjs-auth0';
+import { auth0 } from '../lib/auth0';
 import { AppLayout } from '../components/AppLayout';
 import { getAppProps } from '../utils/getAppProps';
 
@@ -19,7 +19,7 @@ Success.getLayout = function getLayout(page, pageProps) {
   return <AppLayout {...pageProps}>{page}</AppLayout>;
 };
 
-export const getServerSideProps = withPageAuthRequired({
+export const getServerSideProps = auth0.withPageAuthRequired({
   async getServerSideProps(ctx) {
     const props = await getAppProps(ctx);
     return {

@@ -4,7 +4,7 @@ import { createHash, createSign, generateKeyPairSync, randomUUID } from 'node:cr
 import { createServer } from 'node:http';
 
 const { PORT, CLIENT_ID, CLIENT_SECRET, SITE_URL, USER } = process.env;
-const issuer = `http://127.0.0.1:${PORT}/`;
+const issuer = `http://localhost:${PORT}/`;
 const callbackPath = process.env.CALLBACK_PATH;
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });

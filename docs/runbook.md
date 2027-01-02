@@ -39,8 +39,8 @@ Set at the host, and in `.env.local` for development. Copy `.env.local.sample` t
 |---|---|---|
 | `MONGODB_URI` | the database, with its password. The server must be MongoDB 4.4 or newer | yes, also to build |
 | `AUTH0_SECRET` | encrypts the sessions; anyone who has it can sign in as anyone. At least 32 characters | yes |
-| `AUTH0_BASE_URL` | the site's address | yes |
-| `AUTH0_ISSUER_BASE_URL` | the Auth0 tenant's address | yes |
+| `APP_BASE_URL` | the site's address, such as `https://<site>` | yes |
+| `AUTH0_DOMAIN` | the Auth0 tenant's domain, such as `<tenant>.eu.auth0.com` | yes |
 | `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | the Auth0 application | yes |
 | `OPENAI_API_KEY` | pays for the posts | yes |
 | `OPENAI_BASE_URL` | another address in place of OpenAI's. Only for the browser test: **never set it at the host** | no |
@@ -73,7 +73,7 @@ release, and rename "Unreleased" in the release notes.
 
 ### Set up a new site
 
-1. **Auth0:** a Regular Web Application. Allowed callback address `https://<site>/api/auth/callback`, and allowed logout address `https://<site>`.
+1. **Auth0:** a Regular Web Application. Allowed callback address `https://<site>/auth/callback`, and allowed logout address `https://<site>`.
 2. **Stripe:** a product with a one-time price, whose id goes in `STRIPE_PRODUCT_PRICE_ID`. Then the [webhook](#set-up-stripes-webhook).
 3. **OpenAI:** a project for this site alone, with its own key, a monthly budget and an alert.
 4. **MongoDB:** its own server, a user that can only read and write `blogstandard`, and the [indexes](#add-the-indexes).
@@ -135,6 +135,17 @@ db.posts.createIndex({ userId: 1, created: -1 })
 When a writer asks, and it's really them: delete their posts by `userId`, their record in `users`, and then the user in Auth0. Stripe
 keeps its records of payments. Log it, without the email.
 
+### Move a site to Auth0 version 4
+
+**When:** once for each site, and in `.env.local`, before the first version that has `middleware.js` runs there.
+
+1. In Auth0, **add** `https://<site>/auth/callback` to the allowed callback addresses. For development that's
+   `http://localhost:3000/auth/callback`. The logout address stays the same.
+2. Add two settings, with the values of the old ones: `APP_BASE_URL` (was `AUTH0_BASE_URL`), and `AUTH0_DOMAIN` (was
+   `AUTH0_ISSUER_BASE_URL`; with or without `https://`).
+3. Deploy, then sign out and in.
+4. When that works, and there's no need to roll back, remove the old callback address, which has `/api/auth/callback`, and the two old settings.
+
 ### Change a secret
 
 **When:** it may have leaked, or someone who had it has left.
@@ -162,7 +173,8 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 | OpenAI answers 401 or 429 in the log | a wrong key, or the budget is used up | correct the key, or see why the budget is gone before raising it |
 | "Add tokens" does nothing | Stripe refused: often `STRIPE_PRODUCT_PRICE_ID` isn't set, or is from the other mode | the host's log says why |
 | Paid, but no tokens | the webhook. In Stripe, look at its deliveries. None: [set it up](#set-up-stripes-webhook), with all three events. 400: a wrong `STRIPE_WEBHOOK_SECRET`. 500: Stripe or the database can't be reached, or the index [can't be made](#add-the-indexes). 200: the log says that it wasn't for tokens, so check `STRIPE_PRODUCT_PRICE_ID` | correct it, then resend the event, and check the balance |
-| Auth0 says "Callback URL mismatch" | the site's address isn't allowed in Auth0, or `AUTH0_BASE_URL` is wrong | correct both |
+| Auth0 says "Callback URL mismatch" | the site's address isn't allowed in Auth0, or `APP_BASE_URL` is wrong | correct both |
+| Every page fails, and the log says `Missing: domain` | `AUTH0_DOMAIN` isn't set | [move the site to Auth0 version 4](#move-a-site-to-auth0-version-4) |
 | Every signed-in page fails for one person | their profile picture is on another host (F-11) | F-11 |
 
 ## Log

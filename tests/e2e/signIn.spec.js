@@ -22,5 +22,31 @@ test('a visitor signs in, comes back to the page they wanted, and signs out', as
   await expect(page.getByRole('link', { name: 'Begin' })).toBeVisible();
   expect((await page.request.post('/api/getPosts')).status()).toBe(401);
   const cookies = await page.context().cookies(SITE_URL);
-  expect(cookies.filter(({ name }) => name.startsWith('appSession'))).toEqual([]);
+  expect(cookies.filter(({ name }) => /session/i.test(name))).toEqual([]);
+});
+
+test('a visitor signs in from the home page, and stays signed in between pages', async ({
+  page,
+}) => {
+  await page.route('**/_next/image?*', (route) => route.abort());
+
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Begin' }).click();
+  // Without tokens there is nothing to generate with
+  await expect(page).toHaveURL('/token-topup');
+  await expect(page.getByText(NEW_USER.email)).toBeVisible();
+
+  await page.getByRole('link', { name: 'New post' }).click();
+  await page.reload();
+  await expect(page).toHaveURL('/token-topup');
+  await expect(page.getByText(NEW_USER.email)).toBeVisible();
+});
+
+test('the sign-in routes that the site does not use are off', async ({ request }) => {
+  const answers = await Promise.all([
+    request.post('/auth/passwordless/start', { data: {} }),
+    request.get('/auth/access-token'),
+    request.get('/me/anything'),
+  ]);
+  expect(answers.map((answer) => answer.status())).toEqual([404, 404, 404]);
 });

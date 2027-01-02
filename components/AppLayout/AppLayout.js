@@ -79,13 +79,14 @@ export const AppLayout = ({
               </div>
               <div className='flex-1'>
                 <div className='font-bold'>{user.email}</div>
-                <Link className='text-sm' href='/api/auth/logout'>
+                {/* Not a Link, which could load it early and sign out */}
+                <a className='text-sm' href='/auth/logout'>
                   Logout
-                </Link>
+                </a>
               </div>
             </>
           ) : (
-            <Link href='/api/auth/login'>Login</Link>
+            <a href='/auth/login'>Login</a>
           )}
         </div>
       </div>
