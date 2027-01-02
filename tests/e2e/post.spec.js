@@ -47,7 +47,7 @@ test('a writer generates a post, opens it again and deletes it', async ({
     { secret: AUTH0_SECRET }
   );
   await context.addCookies([
-    { name: 'appSession', value: session, url: SITE_URL },
+    { name: '__session', value: session, url: SITE_URL },
   ]);
   // The profile picture is on another site
   await page.route('**/_next/image?*', (route) => route.abort());

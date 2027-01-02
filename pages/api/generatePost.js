@@ -1,15 +1,15 @@
-import { getSession, withApiAuthRequired } from '@auth0/nextjs-auth0';
+import { auth0 } from '../../lib/auth0';
 import { OpenAIApi, Configuration } from 'openai';
 import clientPromise from '../../lib/mongodb';
 import { giveTokenBack, takeToken } from '../../lib/tokens';
 
-export default withApiAuthRequired(async function handler(req, res) {
+export default auth0.withApiAuthRequired(async function handler(req, res) {
   const aiModel = 'gpt-4o-mini';
 
   let returnToken;
 
   try {
-    const { user } = await getSession(req, res);
+    const { user } = await auth0.getSession(req);
     const { topic, keywords } = req.body;
 
     if (!topic || !keywords) {

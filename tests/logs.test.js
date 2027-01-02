@@ -5,11 +5,13 @@ import { call, testClient, testDb } from './helpers';
 vi.mock('../lib/mongodb', async () => ({
   default: (await import('./helpers')).fakeClientPromise,
 }));
-vi.mock('@auth0/nextjs-auth0', () => ({
-  getSession: async () => ({
-    user: { sub: 'auth0|writer', email: 'writer@example.com' },
-  }),
-  withApiAuthRequired: (handler) => handler,
+vi.mock('../lib/auth0', () => ({
+  auth0: {
+    getSession: async () => ({
+      user: { sub: 'auth0|writer', email: 'writer@example.com' },
+    }),
+    withApiAuthRequired: (handler) => handler,
+  },
 }));
 vi.mock('stripe', () => ({
   default: () => ({

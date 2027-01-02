@@ -1,10 +1,10 @@
-import { getSession } from '@auth0/nextjs-auth0';
+import { auth0 } from '../../lib/auth0';
 import stripeInit from 'stripe';
 
 const stripe = stripeInit(process.env.STRIPE_SECRET_KEY);
 
 export default async function handler(req, res) {
-  const { user } = await getSession(req, res);
+  const { user } = await auth0.getSession(req);
 
   const protocol =
     process.env.NODE_ENV === 'development' ? 'http://' : 'https://';
